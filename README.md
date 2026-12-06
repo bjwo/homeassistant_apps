@@ -50,15 +50,19 @@ These are the controls this repository actually uses. Each app's README records 
 ### Builds and images
 
 - Images are built in GitHub Actions from the pinned Dockerfile, not on the Home Assistant device.
+- The Dockerfile applies the current Alpine security updates (`apk upgrade`) on every build.
 - They are published to GHCR as multi-arch `amd64`/`aarch64` images.
 - The GHCR package is public, so Home Assistant pulls it anonymously.
+- Each per-arch image is scanned with Trivy before the multi-arch manifest is published; a fixable CRITICAL/HIGH finding or a detected secret blocks the release.
 - Every image is signed with Cosign using GitHub OIDC and carries OCI labels for its source and revision.
+- A CycloneDX SBOM is generated and attested with Cosign for each per-arch image, and uploaded as a workflow artifact.
 - A version guard refuses to publish an existing version tag, and `skip-existing` prevents overwriting per-arch images.
 - The app version is its own SemVer and is not tied to the upstream version.
 
 ### Vulnerability scanning
 
-- [Trivy](https://trivy.dev/) scans the built image every six hours for fixable CRITICAL/HIGH vulnerabilities.
+- The build scans each per-arch image with [Trivy](https://trivy.dev/) before the multi-arch manifest is published. A fixable CRITICAL/HIGH vulnerability or a detected secret blocks the release.
+- A scheduled scan runs every six hours with the same `vuln,secret` scanners and opens an issue for fixable CRITICAL/HIGH findings.
 - Results go to the Actions job summary, the GitHub code scanning tab (SARIF), and an issue that mentions me.
 - The SARIF upload is limited to CRITICAL/HIGH so the code scanning tab stays focused.
 - Renovate's vulnerability alerts also skip the cooldown, but they only cover manifest-based dependencies. Trivy is what covers the container image.
