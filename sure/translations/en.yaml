@@ -1,0 +1,39 @@
+configuration:
+  secret_key_base:
+    name: Secret key base
+    description: Generate with `openssl rand -hex 64`. Keep it stable across upgrades.
+  postgres_host:
+    name: PostgreSQL host
+    description: Hostname or IP of the PostgreSQL server.
+  postgres_port:
+    name: PostgreSQL port
+  postgres_user:
+    name: PostgreSQL user
+  postgres_password:
+    name: PostgreSQL password
+  postgres_db:
+    name: PostgreSQL database
+    description: Created automatically if the user can create databases.
+  redis_url:
+    name: Redis URL
+    description: Example `redis://172.30.32.1:6379/1`.
+  self_hosted:
+    name: Self-hosted mode
+  onboarding_state:
+    name: Onboarding state
+    description: "`open`, `closed`, or `invite_only`."
+  rails_force_ssl:
+    name: Force SSL
+  rails_assume_ssl:
+    name: Assume SSL
+  app_domain:
+    name: App domain
+    description: Optional public URL for WebAuthn/OIDC.
+  openai_access_token:
+    name: OpenAI access token
+    description: Optional; enables AI features and incurs API costs.
+  openai_model:
+    name: OpenAI model
+  sidekiq_cron_grace_period_seconds:
+    name: Sidekiq cron grace period
+    description: Seconds a missed scheduled job may run late.

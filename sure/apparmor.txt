@@ -1,0 +1,32 @@
+#include <tunables/global>
+
+profile sure flags=(attach_disconnected,mediate_deleted,complain) {
+  #include <abstractions/base>
+
+  /init ix,
+  /dev/init ix,
+  /sbin/docker-init ix,
+
+  /bin/** ix,
+  /usr/bin/** ix,
+  /usr/sbin/** ix,
+  /usr/lib/postgresql/** ix,
+  /usr/local/bin/run.sh ix,
+
+  /rails/** rwix,
+  /home/rails/** rw,
+  /data/** rw,
+
+  /run/** rwk,
+  /var/run/** rwk,
+  /tmp/** rwk,
+
+  /proc/** r,
+  /sys/** r,
+  /dev/tty rw,
+
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+}

@@ -21,9 +21,10 @@ This does not make the apps risk-free. It moves the trust decision from "whoever
 
 ## Apps
 
-| App | Description | Upstream |
-| --- | --- | --- |
-| [Netcup Dynamic DNS](netcup-dyndns/) | Updates netcup DNS records with the current public IP address (IPv4/IPv6). | [stecklars/dynamic-dns-netcup-api](https://github.com/stecklars/dynamic-dns-netcup-api) |
+| App | Description | Upstream | License |
+| --- | --- | --- | --- |
+| [Netcup Dynamic DNS](netcup-dyndns/) | Updates netcup DNS records with the current public IP address (IPv4/IPv6). | [stecklars/dynamic-dns-netcup-api](https://github.com/stecklars/dynamic-dns-netcup-api) | MIT |
+| [Sure](sure/) | Self-hosted personal finance app. | [we-promise/sure](https://github.com/we-promise/sure) | AGPL-3.0 |
 
 ## Installation
 
@@ -70,11 +71,9 @@ These are the controls this repository actually uses. Each app's README records 
 
 ### Least privilege
 
-- The netcup app requests no `docker_api`, no `hassio_api`, no `homeassistant_api`, no `privileged` capabilities, and no host PID.
-- It runs on the app network with `ipv6: true`; it does not use `host_network`.
-- It does not mount `share`; its cache lives in `/app/data`.
-- A complain-mode AppArmor profile (`netcup-dyndns/apparmor.txt`) is loaded. It logs what would be blocked; enforcement comes after testing.
-- The upstream image has no `USER`, so the app still runs as root. Running as non-root needs a rebuilt image and entrypoint changes.
+- Apps request no `docker_api`, no `hassio_api`, no `homeassistant_api`, no `privileged` capabilities, and no host PID unless their `DOCS.md` explains why.
+- **Netcup Dynamic DNS** runs on the app network with `ipv6: true`, has no `share` mount, and loads a complain-mode AppArmor profile. It still runs as root because the upstream image has no `USER`.
+- **Sure** runs as UID 1000 via `gosu`, has no host network or `share` mount, and loads a complain-mode AppArmor profile.
 
 ### Repository controls
 
@@ -99,4 +98,8 @@ Running both for a short while is harmless for the DNS updater.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+The repository scaffolding and the Netcup Dynamic DNS app are **MIT** — see [LICENSE](LICENSE).
+
+The Sure app is **AGPL-3.0** because it wraps [Sure](https://github.com/we-promise/sure), which is AGPL-3.0. Its license is in [sure/LICENSE](sure/LICENSE), and the exact upstream commit is recorded in [sure/UPSTREAM.md](sure/UPSTREAM.md). The combined Sure image is distributed under the AGPL.
+
+Each app's README and DOCS state its license. The root MIT license does not relicense AGPL components.
