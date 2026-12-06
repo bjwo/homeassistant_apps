@@ -67,6 +67,8 @@ Required keys: `name`, `version`, `slug`, `description`, `arch`, `image`.
 - A scheduled scan re-checks every published app image every six hours with the same scanners and opens an issue; it honours each app's exception file.
 - Never reuse a version tag. Bump `version`.
 - Renovate updates `FROM` and Actions after a three-day cooldown. Review the PR, bump the app version, add a changelog entry, merge.
+- The cooldown exists because upstream images here carry no signatures or provenance: it buys time for someone to notice a compromised publish. It delays Renovate's PR, not adoption.
+- For an actively exploited CVE, do not wait for Renovate. Bump the upstream digest by hand in a PR, state the CVE and why it cannot wait, and merge. The Trivy gate and the review still apply.
 
 ### Scan exceptions
 
