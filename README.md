@@ -75,6 +75,10 @@ Renovate checks this repository every four hours, which is the Community Cloud s
 
 Updates are never merged automatically. I review the diff and the upstream release notes, bump the app version, add a changelog entry, and merge by hand. The cooldown and the review gate are the point: they turn "automatically up to date" into "deliberately up to date."
 
+## Container images
+
+Images are built and published to `ghcr.io/bjwo/netcup-dyndns` by GitHub Actions whenever the app version changes. They are multi-arch (`amd64`, `aarch64`) and signed with Cosign. Home Assistant pulls the tag matching `version` in the app's `config.yaml`.
+
 ## Security fixes
 
 The three-day cooldown is for normal updates only. A security fix does not wait for it.

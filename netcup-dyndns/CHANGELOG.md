@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.0.1
+
+- Images are now built and published to `ghcr.io/bjwo/netcup-dyndns` by GitHub Actions, signed with Cosign.
+- The published image supports `amd64` and `aarch64`; `armv7` was dropped.
+
 ## 8.0.0
 
 - Decoupled the app version from the upstream version. The app now has its own SemVer; the upstream image is pinned in the Dockerfile.
