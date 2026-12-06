@@ -16,5 +16,6 @@ This app is part of [homeassistant_apps](../README.md), which pins and reviews w
 - **Reviewed changes.** `main` is protected: changes go through a pull request and must pass the repository `CI` check.
 - **Scanned before publishing.** Each per-arch image is scanned with Trivy before the multi-arch manifest is published; a fixable CRITICAL/HIGH finding or a detected secret blocks the release. A scheduled scan runs every six hours and opens an issue for fixable CRITICAL/HIGH findings.
 - **SBOM.** A CycloneDX SBOM is generated and attested with Cosign for each per-arch image.
-- **No extra privileges.** The app requests no `docker_api`, no `privileged` capabilities, and no host PID.
-- **Current gaps.** The upstream image runs as root (it has no `USER`) and the app uses `host_network: true` for IPv6 detection. It also mounts `share:rw`, which the app does not use and which can be removed. A complain-mode AppArmor profile and a non-root user are the remaining hardening steps.
+- **No extra privileges.** The app requests no `docker_api`, no `hassio_api`, no `privileged` capabilities, and no host PID. It runs on the app network with `ipv6: true`, does not use `host_network`, and does not mount `share`.
+- **Contained.** A complain-mode AppArmor profile is loaded; it logs what would be blocked before enforcement.
+- **Remaining gap.** The upstream image runs as root (it has no `USER`); running as non-root needs a rebuilt image and entrypoint changes.

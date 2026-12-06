@@ -71,10 +71,10 @@ These are the controls this repository actually uses. Each app's README records 
 ### Least privilege
 
 - The netcup app requests no `docker_api`, no `hassio_api`, no `homeassistant_api`, no `privileged` capabilities, and no host PID.
-- It does use `host_network: true` and `ipv6: true` to detect the host's public IPv6 address.
-- It mounts `share:rw`, which the app does not use; its cache lives in `/app/data`. Removing that mount is safe.
-- The upstream image has no `USER`, so the app currently runs as root. Running as non-root needs a rebuilt image and entrypoint changes.
-- A complain-mode AppArmor profile is the next containment step; enforcing it requires testing the app's real file and process paths.
+- It runs on the app network with `ipv6: true`; it does not use `host_network`.
+- It does not mount `share`; its cache lives in `/app/data`.
+- A complain-mode AppArmor profile (`netcup-dyndns/apparmor.txt`) is loaded. It logs what would be blocked; enforcement comes after testing.
+- The upstream image has no `USER`, so the app still runs as root. Running as non-root needs a rebuilt image and entrypoint changes.
 
 ### Repository controls
 
