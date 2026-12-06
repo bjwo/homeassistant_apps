@@ -54,6 +54,7 @@ Running both for a short while is harmless for the DNS updater.
 These are the rules this repository is built around:
 
 - Pin container base images and upstream images to a specific version or digest, never a floating tag.
+- Let Renovate propose dependency updates, with digest pinning and a review gate.
 - Pin GitHub Actions to a commit SHA.
 - Build images in CI from pinned inputs, and keep the build reproducible.
 - Keep app permissions, mounts, and API roles as small as the app allows.

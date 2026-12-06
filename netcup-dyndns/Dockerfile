@@ -1,5 +1,4 @@
-ARG BUILD_FROM
-FROM ${BUILD_FROM}
+FROM stecklars/dynamic-dns-netcup-api:v7.0.1
 
 # Install bash and jq for Home Assistant app options parsing
 RUN apk add --no-cache bash jq

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:best-practices"],
+  "enabledManagers": ["github-actions", "dockerfile"],
+  "internalChecksAsSuccess": true,
+  "labels": ["dependencies"],
+  "packageRules": [
+    {
+      "description": "Give a new upstream image a few days to be noticed before proposing it",
+      "matchDatasources": ["docker"],
+      "minimumReleaseAge": "3 days",
+      "internalChecksFilter": "strict",
+      "prCreation": "not-pending"
+    },
+    {
+      "description": "Group the netcup upstream image and remind about the app release",
+      "matchFileNames": ["netcup-dyndns/Dockerfile"],
+      "groupName": "netcup upstream",
+      "prBodyNotes": [
+        "Before merging, bump `version` in `netcup-dyndns/config.yaml` and add a matching entry to `netcup-dyndns/CHANGELOG.md`."
+      ]
+    },
+    {
+      "description": "GitHub Actions: weekly, grouped, and pinned to commit SHAs by config:best-practices",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions",
+      "schedule": ["before 8am on monday"]
+    }
+  ]
+}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.0.0
+
+- Decoupled the app version from the upstream version. The app now has its own SemVer; the upstream image is pinned in the Dockerfile.
+- Replaced the custom upstream-update workflow with Renovate, which also pins GitHub Actions and Docker images by digest.
+- Removed `build.yaml`; Home Assistant deprecates it in favour of the Dockerfile.
+
 ## 7.0.1.0
 
 Security: the Docker image is rebuilt on PHP 8.5.12, which fixes the "php2shell" vulnerabilities (CVE-2026-109618, CVE-2026-109619). This container only runs PHP from the command line and doesn't serve HTTP requests, which the published attacks rely on, so the practical risk was low. Updating is still recommended. (#45)

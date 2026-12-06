@@ -119,7 +119,7 @@ Check the app logs in the Home Assistant UI to see update activity. The log will
 
 ## Upstream
 
-This app currently wraps `stecklars/dynamic-dns-netcup-api` **v7.0.1**, pinned in [`build.yaml`](build.yaml). The wrapper version is `7.0.1.0`.
+This app wraps `stecklars/dynamic-dns-netcup-api`. The image is pinned in the [`Dockerfile`](Dockerfile); Renovate proposes updates, and the app version is independent of the upstream version.
 
 ## Credits
 
