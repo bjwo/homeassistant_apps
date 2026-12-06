@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.0.4
+
+- Added the OCI license label (`org.opencontainers.image.licenses=MIT`) to the image. No functional changes.
+
 ## 8.0.3
 
 - Removed `host_network`; the app now uses the container network with `ipv6: true`. Test `use_ipv6` after upgrading.
