@@ -74,8 +74,18 @@ Required keys: `name`, `version`, `slug`, `description`, `arch`, `image`.
 - On HA base images, use `bashio` for options and the Supervisor API.
 - Use accurate schema types: `port`, `url`, `password`, `list(...)`, `int(min,max)`.
 - Document upstream, license, external services, ports, data locations, backup/restore, upgrade notes, and security notes.
-- Log the app version at startup (for example, bake `BUILD_VERSION` into `APP_VERSION` and print it in `run.sh`) so logs identify the wrapper, not just the upstream.
 - Backups: state lives in `/data` and/or an external database. Document both.
+
+## Logging and observability
+
+Every app must log its **wrapper** version at startup. The upstream process usually logs its own version; that is not the wrapper version and is not enough.
+
+- Bake the version at build time: `ARG BUILD_VERSION` / `ENV APP_VERSION=${BUILD_VERSION}` in the Dockerfile. The shared builder passes `BUILD_VERSION`.
+- Print it before starting the upstream process, for example in `run.sh`:
+  `echo "[INFO] <App Name> app version: ${APP_VERSION:-unknown}"`
+- Keep the upstream's own version line; both are useful.
+- If the app uses S6, put the same line in the init/run script.
+- Retrofit this when touching an existing app.
 
 ## Adding an app — checklist
 
@@ -83,7 +93,7 @@ Required keys: `name`, `version`, `slug`, `description`, `arch`, `image`.
 2. Confirm the upstream image is multi-arch (amd64/arm64) and pin its digest.
 3. Create `<slug>/` with the layout above.
 4. Write `config.yaml` with least privilege, options/schema, `image`, version.
-5. Write the Dockerfile, `run.sh`, and `apparmor.txt` (complain).
+5. Write the Dockerfile, `run.sh`, and `apparmor.txt` (complain), and log the wrapper version at startup.
 6. Write README/DOCS/CHANGELOG/translations and add icon/logo.
 7. Validate: YAML parse, `apparmor_parser -Q -K`, `bash -n`, Docker build if available.
 8. Add the app to the root README table.
