@@ -40,15 +40,31 @@ jobs:
 
       - name: Normalize app information
         id: normalize
+        env:
+          APP_IMAGE: ${{ steps.info.outputs.image }}
+          APP_VERSION: ${{ steps.info.outputs.version }}
+          APP_NAME: ${{ steps.info.outputs.name }}
+          APP_DESCRIPTION: ${{ steps.info.outputs.description }}
+          APP_URL: ${{ steps.info.outputs.url }}
         run: |
-          image="${{ steps.info.outputs.image }}"
+          strip_quotes() {
+            local value="$1"
+            value="${value#\"}"
+            value="${value%\"}"
+            printf '%s' "${value}"
+          }
+
+          image=$(strip_quotes "${APP_IMAGE}")
           echo "image_name=${image##*/}" >> "$GITHUB_OUTPUT"
           echo "registry_prefix=${image%/*}" >> "$GITHUB_OUTPUT"
-          version="${{ steps.info.outputs.version }}"
+
+          version=$(strip_quotes "${APP_VERSION}")
           echo "version=${version}" >> "$GITHUB_OUTPUT"
-          echo "name=${{ steps.info.outputs.name }}" >> "$GITHUB_OUTPUT"
-          echo "description=${{ steps.info.outputs.description }}" >> "$GITHUB_OUTPUT"
-          url="${{ steps.info.outputs.url }}"
+
+          echo "name=$(strip_quotes "${APP_NAME}")" >> "$GITHUB_OUTPUT"
+          echo "description=$(strip_quotes "${APP_DESCRIPTION}")" >> "$GITHUB_OUTPUT"
+
+          url=$(strip_quotes "${APP_URL}")
           if [[ -n "${url}" && "${url}" != "null" ]]; then
             echo "url=${url}" >> "$GITHUB_OUTPUT"
           fi
