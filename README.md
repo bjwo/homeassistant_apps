@@ -62,6 +62,19 @@ These are the rules this repository is built around:
 
 Some of this is still being rolled out; each app's documentation says what it currently pins.
 
+## Dependency updates
+
+Dependency updates are handled by [Mend Renovate](https://www.mend.io/renovate/) through the free **Mend Renovate Community Cloud** app, which Mend provides for public and private repositories at no cost. Thank you to Mend for hosting it.
+
+The configuration lives in [`.github/renovate.json`](.github/renovate.json). It extends Renovate's `config:best-practices`, so container images and GitHub Actions are pinned by digest and commit SHA instead of a mutable tag.
+
+Renovate checks this repository every four hours, which is the Community Cloud schedule. It opens pull requests for:
+
+- **GitHub Actions**, grouped into one weekly update. The weekly schedule only batches those PRs; the check itself still runs every four hours.
+- **Container images**, pinned by digest. A new upstream image is not proposed until its tag has been public for three days (`minimumReleaseAge`), so a compromised release has time to be noticed before it reaches me.
+
+Updates are never merged automatically. I review the diff and the upstream release notes, bump the app version, add a changelog entry, and merge by hand. The cooldown and the review gate are the point: they turn "automatically up to date" into "deliberately up to date."
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
