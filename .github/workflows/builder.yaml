@@ -46,7 +46,7 @@ jobs:
           changed_apps=()
           monitored_files="config.json config.yaml config.yml Dockerfile run.sh rootfs"
 
-          if grep -qE '^\.github/workflows/(builder|build-app)\.ya?ml$' <<< "${changed_files}"; then
+          if [[ "${EVENT_NAME}" == "pull_request" ]] && grep -qE '^\.github/workflows/(builder|build-app)\.ya?ml$' <<< "${changed_files}"; then
             changed_apps=(${APPS})
           else
             for app in ${APPS}; do
@@ -84,3 +84,23 @@ jobs:
       app: ${{ matrix.app }}
       publish: ${{ github.event_name != 'pull_request' }}
     secrets: inherit
+
+  ci:
+    name: CI
+    needs:
+      - init
+      - build-app
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required jobs
+        run: |
+          if [[ "${{ needs.init.result }}" != "success" ]]; then
+            echo "App discovery failed."
+            exit 1
+          fi
+          if [[ "${{ needs.build-app.result }}" != "success" && "${{ needs.build-app.result }}" != "skipped" ]]; then
+            echo "App build failed."
+            exit 1
+          fi
+          echo "All required jobs passed or were skipped."
