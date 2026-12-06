@@ -75,6 +75,15 @@ Renovate checks this repository every four hours, which is the Community Cloud s
 
 Updates are never merged automatically. I review the diff and the upstream release notes, bump the app version, add a changelog entry, and merge by hand. The cooldown and the review gate are the point: they turn "automatically up to date" into "deliberately up to date."
 
+## Security fixes
+
+The three-day cooldown is for normal updates only. A security fix does not wait for it.
+
+- **Detection.** Renovate's vulnerability alerts skip the cooldown, but they only cover manifest-based dependencies and do not scan this Docker image. The image is covered by a scheduled [Trivy](https://trivy.dev/) scan instead. It runs every six hours and opens an issue for fixable CRITICAL/HIGH findings.
+- **Response.** If a fixed image is available, bump the `FROM` tag or digest in `netcup-dyndns/Dockerfile`, bump `version`, add a changelog entry, merge, and tag the release. Do not wait for the Renovate PR or the cooldown.
+- **If upstream has no fix yet.** Stop the app or restrict it while you wait; a DNS updater can be paused without losing DNS records. Rebuild from a patched base if you can.
+- **Blast radius.** The upstream image runs as root (it has no `USER`), and the app uses `host_network: true`. Reducing both, adding AppArmor, and dropping the unused `share:rw` mount are the next hardening steps.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

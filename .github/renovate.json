@@ -4,6 +4,10 @@
   "enabledManagers": ["github-actions", "dockerfile"],
   "internalChecksAsSuccess": true,
   "labels": ["dependencies"],
+  "vulnerabilityAlerts": {
+    "labels": ["security"],
+    "assignees": ["bjwo"]
+  },
   "packageRules": [
     {
       "description": "Give a new upstream image a few days to be noticed before proposing it",
