@@ -44,7 +44,7 @@ jobs:
           fi
 
           changed_apps=()
-          monitored_files="config.json config.yaml config.yml Dockerfile run.sh rootfs"
+          monitored_files="config.json config.yaml config.yml Dockerfile run.sh rootfs .trivyignore.yaml"
 
           if [[ "${EVENT_NAME}" == "pull_request" ]] && grep -qE '^\.github/workflows/(builder|build-app)\.ya?ml$' <<< "${changed_files}"; then
             changed_apps=(${APPS})

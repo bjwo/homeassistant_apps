@@ -8,6 +8,9 @@
 # `main` but not yet in a stable release. They are accepted for wrapper 1.0.0
 # and must be dropped when the next stable is adopted.
 #
+# Editing this file marks the app as changed, so the release gate is
+# re-evaluated on the next build.
+#
 # The Debian findings in the upstream image (openssl, libzstd) are not listed:
 # this Dockerfile runs `apt-get upgrade`, and CI scans the rebuilt image, where
 # the Debian 13 target reports zero findings.
