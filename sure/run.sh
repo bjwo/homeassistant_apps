@@ -56,5 +56,6 @@ chown -R 1000:1000 /data
 rm -rf /rails/storage
 ln -s /data/storage /rails/storage
 
+echo "[INFO] Running ${APP_REPOSITORY:-https://github.com/bjwo/homeassistant_apps} Sure app version: ${APP_VERSION:-unknown}"
 echo "[INFO] Starting Sure on port 3000"
 exec gosu 1000:1000 /rails/bin/docker-entrypoint "$@"

@@ -51,7 +51,7 @@ These are the controls this repository actually uses. Each app's README records 
 ### Builds and images
 
 - Images are built in GitHub Actions from the pinned Dockerfile, not on the Home Assistant device.
-- The Dockerfile applies the current Alpine security updates (`apk upgrade`) on every build.
+- The Dockerfile applies the current base-image security updates (`apk upgrade` on Alpine, `apt-get upgrade` on Debian) on every build.
 - They are published to GHCR as multi-arch `amd64`/`aarch64` images.
 - The GHCR package is public, so Home Assistant pulls it anonymously.
 - Each per-arch image is scanned with Trivy before the multi-arch manifest is published; a fixable CRITICAL/HIGH finding or a detected secret blocks the release.
@@ -62,9 +62,10 @@ These are the controls this repository actually uses. Each app's README records 
 
 ### Vulnerability scanning
 
-- The build scans each per-arch image with [Trivy](https://trivy.dev/) before the multi-arch manifest is published. A fixable CRITICAL/HIGH vulnerability or a detected secret blocks the release.
-- A scheduled scan runs every six hours with the same `vuln,secret` scanners and opens an issue for fixable CRITICAL/HIGH findings.
+- Every build scans each per-arch image with [Trivy](https://trivy.dev/) — on pull requests and again before the multi-arch manifest is published. A fixable CRITICAL/HIGH vulnerability or a detected secret fails the build, so it blocks the release.
+- A scheduled scan runs every six hours over every published app image with the same `vuln,secret` scanners and opens an issue for fixable CRITICAL/HIGH findings.
 - The scheduled scan publishes results to the Actions job summary, the GitHub code scanning tab (SARIF), and an issue that mentions me. The build gate only blocks the release and reports in the job log.
+- Findings that are not reachable in a given app's deployment can be accepted only through an app-scoped `.trivyignore.yaml` with a written statement and an expiry date; the gate fails once an entry expires. See `AGENTS.md`.
 - The SARIF upload is limited to CRITICAL/HIGH so the code scanning tab stays focused.
 - Renovate's vulnerability alerts also skip the cooldown, but they only cover manifest-based dependencies. Trivy is what covers the container image.
 - A known critical fix bypasses the three-day cooldown: bump the `FROM` tag or digest, bump `version`, merge, and release by hand.

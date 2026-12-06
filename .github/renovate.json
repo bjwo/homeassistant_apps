@@ -17,11 +17,15 @@
       "prCreation": "not-pending"
     },
     {
-      "description": "Group the netcup upstream image and remind about the app release",
+      "description": "Group the netcup upstream image",
       "matchFileNames": ["netcup-dyndns/Dockerfile"],
-      "groupName": "netcup upstream",
+      "groupName": "netcup upstream"
+    },
+    {
+      "description": "An app image change needs a matching app release",
+      "matchFileNames": ["*/Dockerfile"],
       "prBodyNotes": [
-        "Before merging, bump `version` in `netcup-dyndns/config.yaml` and add a matching entry to `netcup-dyndns/CHANGELOG.md`."
+        "This changes an app image. Before merging, bump `version` in the app's `config.yaml` and add a matching `CHANGELOG.md` entry; otherwise the publish build fails the version guard."
       ]
     },
     {

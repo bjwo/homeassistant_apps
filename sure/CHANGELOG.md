@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Log the wrapper version and repository URL at startup.
+
 ## 1.0.0
 
 - Initial release, wrapping `ghcr.io/we-promise/sure:stable`.
