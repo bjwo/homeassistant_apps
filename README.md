@@ -25,6 +25,7 @@ This does not make the apps risk-free. It moves the trust decision from "whoever
 | --- | --- | --- | --- |
 | [Netcup Dynamic DNS](netcup-dyndns/) | Updates netcup DNS records with the current public IP address (IPv4/IPv6). | [stecklars/dynamic-dns-netcup-api](https://github.com/stecklars/dynamic-dns-netcup-api) | MIT |
 | [Sure](sure/) | Self-hosted personal finance app. | [we-promise/sure](https://github.com/we-promise/sure) | AGPL-3.0 |
+| [Valkey](valkey/) | Redis-compatible in-memory key/value store. | [valkey-io/valkey](https://github.com/valkey-io/valkey) | BSD-3-Clause |
 
 ## Installation
 

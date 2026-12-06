@@ -1,0 +1,33 @@
+#include <tunables/global>
+
+profile valkey flags=(attach_disconnected,mediate_deleted,complain) {
+  #include <abstractions/base>
+
+  # Docker init
+  /init ix,
+  /dev/init ix,
+  /sbin/docker-init ix,
+
+  # Shells and the app
+  /bin/** ix,
+  /usr/bin/** ix,
+  /usr/sbin/** ix,
+  /usr/local/bin/** ix,
+
+  # Data, runtime and logs
+  /data/** rw,
+  /run/valkey/** rwk,
+  /run/** rwk,
+  /var/run/** rwk,
+  /tmp/** rwk,
+
+  /proc/** r,
+  /sys/** r,
+  /dev/tty rw,
+
+  # Network
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+}
