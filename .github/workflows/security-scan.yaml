@@ -4,62 +4,100 @@ on:
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - "netcup-dyndns/Dockerfile"
-      - "netcup-dyndns/run.sh"
 
 permissions:
   contents: read
   issues: write
   security-events: write
+  packages: read
 
 jobs:
-  scan:
+  discover:
+    name: Discover apps
     runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.apps.outputs.addons_list }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Build the app image
-        run: docker build -t local/netcup-dyndns:scan netcup-dyndns
+      - name: Find app directories
+        id: apps
+        uses: home-assistant/actions/helpers/find-addons@07f46fd2e19967768b5fd3000f91f857452b767c # 2026.11.0
+
+  scan:
+    name: Scan ${{ matrix.app }}
+    needs: discover
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.discover.outputs.apps) }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Get app information
+        id: info
+        uses: home-assistant/actions/helpers/info@07f46fd2e19967768b5fd3000f91f857452b767c # 2026.11.0
+        with:
+          path: "./${{ matrix.app }}"
+
+      - name: Resolve the published image and the exception file
+        id: target
+        env:
+          APP_IMAGE: ${{ steps.info.outputs.image }}
+          APP_VERSION: ${{ steps.info.outputs.version }}
+        run: |
+          image=$(printf '%s' "${APP_IMAGE}" | tr -d '"')
+          version=$(printf '%s' "${APP_VERSION}" | tr -d '"')
+          echo "ref=${image}:${version}" >> "$GITHUB_OUTPUT"
+
+          ignorefile="./${{ matrix.app }}/.trivyignore.yaml"
+          if [ -f "${ignorefile}" ]; then
+            echo "ignorefile=${ignorefile}" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Generate a SARIF report
         id: trivy-sarif
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: local/netcup-dyndns:scan
+          image-ref: ${{ steps.target.outputs.ref }}
           format: sarif
-          output: trivy-results.sarif
+          output: trivy-${{ matrix.app }}.sarif
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           scanners: vuln,secret
           exit-code: "0"
+          trivyignores: ${{ steps.target.outputs.ignorefile }}
           version: v0.77.0
           limit-severities-for-sarif: true
         env:
           NO_COLOR: "true"
 
       - name: Upload SARIF to code scanning
-        if: always() && hashFiles('trivy-results.sarif') != ''
+        if: always() && hashFiles(format('trivy-{0}.sarif', matrix.app)) != ''
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
-          sarif_file: trivy-results.sarif
-          category: trivy-container
+          sarif_file: trivy-${{ matrix.app }}.sarif
+          category: trivy-${{ matrix.app }}
 
       - name: Scan for fixable CRITICAL and HIGH vulnerabilities
         id: trivy
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: local/netcup-dyndns:scan
+          image-ref: ${{ steps.target.outputs.ref }}
           format: table
-          output: trivy.txt
+          output: trivy-${{ matrix.app }}.txt
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           scanners: vuln,secret
           exit-code: "1"
+          trivyignores: ${{ steps.target.outputs.ignorefile }}
           version: v0.77.0
           skip-setup-trivy: true
         env:
@@ -69,11 +107,12 @@ jobs:
       - name: Add the report to the job summary
         if: always()
         run: |
-          if [ -s trivy.txt ]; then
+          report="trivy-${{ matrix.app }}.txt"
+          if [ -s "${report}" ]; then
             {
-              echo "### Container vulnerabilities"
+              echo "### ${{ matrix.app }} container vulnerabilities"
               echo '```'
-              cat trivy.txt
+              cat "${report}"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -83,14 +122,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          title="Critical container vulnerabilities in netcup-dyndns"
+          title="Critical container vulnerabilities in ${{ matrix.app }}"
           {
-            echo "@bjwo a scheduled container scan found fixable CRITICAL/HIGH vulnerabilities in the netcup-dyndns image."
+            echo "@bjwo a scheduled container scan found fixable CRITICAL/HIGH vulnerabilities in the ${{ matrix.app }} image."
             echo
             echo "Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
             echo
             echo '```'
-            cat trivy.txt
+            cat "trivy-${{ matrix.app }}.txt"
             echo '```'
           } > trivy-issue.md
           number=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')

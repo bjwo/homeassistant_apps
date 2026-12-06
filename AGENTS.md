@@ -62,8 +62,9 @@ Required keys: `name`, `version`, `slug`, `description`, `arch`, `image`.
 ## Build, scan, release
 
 - `builder.yaml` detects changed apps and calls `build-app.yaml`.
-- `build-app.yaml` builds per-arch images, scans them with Trivy (`vuln,secret`, CRITICAL/HIGH, fixable), generates and attests a CycloneDX SBOM, then publishes the multi-arch manifest.
-- A CRITICAL/HIGH finding or a secret blocks the release. Fix it or bump the upstream pin; do not bypass.
+- `build-app.yaml` builds per-arch images, scans them with Trivy (`vuln,secret`, CRITICAL/HIGH, fixable) on every build (pull request and publish), generates and attests a CycloneDX SBOM, then publishes the multi-arch manifest.
+- A CRITICAL/HIGH finding or a secret blocks the build, and therefore the release. Fix it or bump the upstream pin; do not bypass.
+- A scheduled scan re-checks every published app image every six hours with the same scanners and opens an issue; it honours each app's exception file.
 - Never reuse a version tag. Bump `version`.
 - Renovate updates `FROM` and Actions after a three-day cooldown. Review the PR, bump the app version, add a changelog entry, merge.
 
