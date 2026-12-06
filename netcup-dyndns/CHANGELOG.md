@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.0.6
+
+- Include the repository URL in the startup log line.
+
 ## 8.0.5
 
 - Log the wrapper app version at startup, alongside the upstream client version.

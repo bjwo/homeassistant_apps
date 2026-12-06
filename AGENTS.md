@@ -81,8 +81,9 @@ Required keys: `name`, `version`, `slug`, `description`, `arch`, `image`.
 Every app must log its **wrapper** version at startup. The upstream process usually logs its own version; that is not the wrapper version and is not enough.
 
 - Bake the version at build time: `ARG BUILD_VERSION` / `ENV APP_VERSION=${BUILD_VERSION}` in the Dockerfile. The shared builder passes `BUILD_VERSION`.
-- Print it before starting the upstream process, for example in `run.sh`:
-  `echo "[INFO] <App Name> app version: ${APP_VERSION:-unknown}"`
+- Bake the repository URL too: `ARG BUILD_REPOSITORY` / `ENV APP_REPOSITORY=${BUILD_REPOSITORY}`. The shared builder passes `BUILD_REPOSITORY`.
+- Print both before starting the upstream process, for example in `run.sh`:
+  `echo "[INFO] Running ${APP_REPOSITORY:-<repo URL>} <App Name> app version: ${APP_VERSION:-unknown}"`
 - Keep the upstream's own version line; both are useful.
 - If the app uses S6, put the same line in the init/run script.
 - Retrofit this when touching an existing app.

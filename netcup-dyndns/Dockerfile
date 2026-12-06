@@ -3,6 +3,9 @@ FROM stecklars/dynamic-dns-netcup-api:v7.0.2@sha256:ef6db5a4a2b6741ab6ee4146a202
 ARG BUILD_VERSION
 ENV APP_VERSION=${BUILD_VERSION}
 
+ARG BUILD_REPOSITORY
+ENV APP_REPOSITORY=${BUILD_REPOSITORY}
+
 # Apply the current Alpine security updates, then install the app's tools.
 RUN apk upgrade --no-cache \
     && apk add --no-cache bash jq
