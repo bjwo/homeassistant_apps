@@ -2,18 +2,16 @@ name: "Netcup Dynamic DNS"
 description: "Automatically update netcup DNS records with your current public IP address (IPv4/IPv6)"
 url: "https://github.com/bjwo/homeassistant_apps/tree/main/netcup-dyndns"
 image: "ghcr.io/bjwo/netcup-dyndns"
-version: "8.0.2"
+version: "8.0.3"
 slug: "netcup-dyndns"
 arch:
   - amd64
   - aarch64
 init: true
 ipv6: true
-host_network: true
 startup: services
 boot: auto
-map:
-  - share:rw
+apparmor: true
 options:
   customer_number: ""
   api_key: ""

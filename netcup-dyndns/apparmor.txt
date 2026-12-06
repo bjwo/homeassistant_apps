@@ -1,0 +1,39 @@
+#include <tunables/global>
+
+profile netcup-dyndns flags=(attach_disconnected,mediate_deleted,complain) {
+  #include <abstractions/base>
+
+  # Docker init and the app's tini entrypoint
+  /init ix,
+  /dev/init ix,
+  /sbin/docker-init ix,
+  /sbin/tini ix,
+
+  # Shells, PHP, cron, and the app
+  /bin/** ix,
+  /usr/bin/** ix,
+  /usr/sbin/** ix,
+  /app/** rwix,
+
+  # Runtime state and cache
+  /data/** rw,
+  /run/** rwk,
+  /var/run/** rwk,
+  /tmp/** rwk,
+
+  # cron
+  /etc/crontabs/** rwix,
+  /var/spool/cron/** rwix,
+  /etc/periodic/** rwix,
+
+  # Network
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+
+  # Device and kernel access
+  /dev/tty rw,
+  /proc/** r,
+  /sys/** r,
+}

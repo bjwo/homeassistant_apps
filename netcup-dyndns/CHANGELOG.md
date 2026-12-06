@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.0.3
+
+- Removed `host_network`; the app now uses the container network with `ipv6: true`. Test `use_ipv6` after upgrading.
+- Removed the unused `share` mount; the IP cache lives in `/app/data`.
+- Added a complain-mode AppArmor profile. It logs what would be blocked; enforcement comes after testing.
+
 ## 8.0.2
 
 - Updated the upstream image to `stecklars/dynamic-dns-netcup-api` v7.0.2.
