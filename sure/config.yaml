@@ -1,0 +1,47 @@
+name: "Sure"
+description: "Self-hosted personal finance app (Sure)"
+url: "https://github.com/bjwo/homeassistant_apps/tree/main/sure"
+image: "ghcr.io/bjwo/sure"
+version: "1.0.0"
+slug: "sure"
+arch:
+  - amd64
+  - aarch64
+init: true
+startup: application
+boot: auto
+ports:
+  3000/tcp: 3000
+webui: "http://[HOST]:[PORT:3000]"
+watchdog: "http://[HOST]:[PORT:3000]/up"
+apparmor: true
+backup: cold
+options:
+  secret_key_base: ""
+  postgres_password: ""
+  postgres_host: "172.30.32.1"
+  postgres_port: 5432
+  postgres_user: "postgres"
+  postgres_db: "sure_production"
+  redis_url: "redis://172.30.32.1:6379/1"
+  self_hosted: true
+  onboarding_state: "open"
+  rails_force_ssl: false
+  rails_assume_ssl: false
+  sidekiq_cron_grace_period_seconds: 600
+schema:
+  secret_key_base: password
+  postgres_host: str
+  postgres_port: port
+  postgres_user: str
+  postgres_password: password
+  postgres_db: str
+  redis_url: str
+  self_hosted: bool
+  onboarding_state: list(open|closed|invite_only)
+  rails_force_ssl: bool
+  rails_assume_ssl: bool
+  app_domain: str?
+  openai_access_token: password?
+  openai_model: str?
+  sidekiq_cron_grace_period_seconds: int(0,86400)?

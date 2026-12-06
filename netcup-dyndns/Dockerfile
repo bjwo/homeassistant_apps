@@ -8,5 +8,7 @@ RUN apk upgrade --no-cache \
 COPY run.sh /app/run.sh
 RUN chmod a+x /app/run.sh
 
+LABEL org.opencontainers.image.licenses=MIT
+
 ENTRYPOINT []
 CMD ["/app/run.sh"]
