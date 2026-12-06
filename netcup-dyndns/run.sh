@@ -87,6 +87,7 @@ php_bool() {
     echo "define('APIURL', 'https://ccp.netcup.net/run/webservice/servers/endpoint.php?JSON');"
 } > /app/config.php
 
+echo "[INFO] Netcup Dynamic DNS app version: ${APP_VERSION:-unknown}"
 echo "[INFO] Configuration generated successfully"
 [ "$DOMAIN_COUNT" -gt 0 ] && echo "[INFO] Classic domains: ${DOMAIN_LIST}"
 [ "$CLOUDDNS_DOMAIN_COUNT" -gt 0 ] && echo "[INFO] CloudDNS domains: ${CLOUDDNS_DOMAIN_LIST}"
