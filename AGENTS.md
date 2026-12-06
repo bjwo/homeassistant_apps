@@ -55,6 +55,7 @@ Required keys: `name`, `version`, `slug`, `description`, `arch`, `image`.
 - `FROM <upstream>:<tag>@sha256:<digest>`.
 - Apply current security updates (`apk upgrade` on Alpine, `apt-get upgrade` on Debian) or pin packages.
 - Install only the wrapper's needs (`jq`, `gosu`, etc.).
+- Alpine has no `bash`. Either install it (`apk add bash`) or use `#!/bin/sh`; a `bash` shebang without the package fails at start with `env: can't execute 'bash'`.
 - Run the app as non-root where possible. If the entrypoint needs root to prepare `/data`, use `gosu`/`setpriv` and drop privileges before the app.
 - `LABEL org.opencontainers.image.licenses=<SPDX>`.
 - Never `COPY` secrets.

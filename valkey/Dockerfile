@@ -11,7 +11,7 @@ USER root
 # Refresh the Alpine packages that come from the base image and add jq for
 # option parsing.
 RUN apk upgrade --no-cache \
-    && apk add --no-cache jq \
+    && apk add --no-cache bash jq \
     && rm -rf /var/cache/apk/*
 
 COPY run.sh /usr/local/bin/run.sh

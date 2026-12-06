@@ -2,7 +2,7 @@ name: "Valkey"
 description: "Redis-compatible in-memory key/value store"
 url: "https://github.com/bjwo/homeassistant_apps/tree/main/valkey"
 image: "ghcr.io/bjwo/valkey"
-version: "1.0.0"
+version: "1.0.1"
 slug: "valkey"
 arch:
   - amd64
