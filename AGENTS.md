@@ -74,6 +74,7 @@ Required keys: `name`, `version`, `slug`, `description`, `arch`, `image`.
 - On HA base images, use `bashio` for options and the Supervisor API.
 - Use accurate schema types: `port`, `url`, `password`, `list(...)`, `int(min,max)`.
 - Document upstream, license, external services, ports, data locations, backup/restore, upgrade notes, and security notes.
+- Log the app version at startup (for example, bake `BUILD_VERSION` into `APP_VERSION` and print it in `run.sh`) so logs identify the wrapper, not just the upstream.
 - Backups: state lives in `/data` and/or an external database. Document both.
 
 ## Adding an app — checklist

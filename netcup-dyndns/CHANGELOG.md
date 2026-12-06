@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.0.5
+
+- Log the wrapper app version at startup, alongside the upstream client version.
+
 ## 8.0.4
 
 - Added the OCI license label (`org.opencontainers.image.licenses=MIT`) to the image. No functional changes.
