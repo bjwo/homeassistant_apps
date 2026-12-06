@@ -67,6 +67,17 @@ Required keys: `name`, `version`, `slug`, `description`, `arch`, `image`.
 - Never reuse a version tag. Bump `version`.
 - Renovate updates `FROM` and Actions after a three-day cooldown. Review the PR, bump the app version, add a changelog entry, merge.
 
+### Scan exceptions
+
+The gate is fail-closed. The only way to accept a finding is an app-scoped `<slug>/.trivyignore.yaml`; the build passes it to Trivy automatically.
+
+- Every entry needs `id`, a `statement` explaining why the finding is **not reachable** in this deployment, and `expired_at` (`yyyy-mm-dd`, a date you will genuinely re-check). No entry without an expiry.
+- Scope with `paths` (or `purls`) to the exact vulnerable file/version where possible, so a fixed version stops matching.
+- Never ignore a whole severity, a scanner, or an ID you have not analysed. "The build is red" is not a statement.
+- Prefer a real fix: bump the pin, or wait for the upstream release if it is days away.
+- When an entry expires the finding reappears and the build fails; then remove or renew it with a fresh statement.
+- Keep the app's `DOCS.md` "Known scan exceptions" table in sync with the file.
+
 ## Home Assistant best practices
 
 - Use the `home-assistant-best-practices` skill for app configuration and docs.

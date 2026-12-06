@@ -67,6 +67,24 @@ Back up both `/data/storage` and the PostgreSQL database before upgrading.
 - No `host_network`, `privileged` capabilities, `docker_api`, or `host_pid`.
 - AppArmor profile in complain mode. After first start, check the host audit log, then remove `complain` to enforce it.
 - PostgreSQL and Redis are external trust boundaries; keep them patched and network-restricted.
+- Run this app on your LAN or behind a VPN. It is not hardened for direct exposure to the internet.
+
+### Known scan exceptions
+
+Version `1.0.0` ships with a documented exception list in [`.trivyignore.yaml`](.trivyignore.yaml). Each entry states why the finding is not reachable here and when it expires. The release gate stays fail-closed: when an entry expires, the build fails until it is re-evaluated.
+
+| Finding | Component | Why it is accepted |
+| --- | --- | --- |
+| `GHSA-v99p-m5vm-fqqc`, `GHSA-jm85-wxjw-3vv5` | `image_processing` 1.14.0 | RCE requires user-controlled operations/option names. Sure calls it with hard-coded transformations; request input cannot reach those code paths. |
+| `GHSA-h4fh-g8xf-8255` | `oauth2` 2.0.22 | Credential leak requires a cross-origin redirect from a malicious OAuth provider. The provider is operator-configured (Google). |
+| `CVE-2026-142592`, `GHSA-58mf-c3jj-277p` | `rack` 3.2.8 | Multipart-parser CPU exhaustion. LAN/VPN deployment, no untrusted upload surface. |
+| `GHSA-g35w-vq7x-8qcv` | `webauthn` 3.4.3 | ReDoS through unauthenticated passkey requests. Passkeys are optional and the app is not internet-exposed. |
+| `CVE-2026-144293`, `CVE-2026-144294` | `websocket-driver` 0.9.1 | Memory-exhaustion DoS via crafted frames. Reachable only through ActionCable, which is not exposed to untrusted clients. |
+| `CVE-2026-115905`, `CVE-2026-115907`, `CVE-2026-115908`, `CVE-2026-115909` | Rust `zip` 8.6.0 in `selenium-manager` | The binary only downloads browser drivers and never parses untrusted archives at runtime. Fixing it requires upstream to bump `selenium-webdriver`. |
+
+The Ruby gem entries are already fixed on upstream `main` and are removed when the next stable release is adopted (expected end of December 2026). The Selenium entries stay until upstream bumps `selenium-webdriver` past 4.49.0.
+
+Debian findings in the upstream image (openssl, zstd) are **not** listed: the Dockerfile runs `apt-get upgrade`, and CI scans the rebuilt image, where the Debian target reports zero findings.
 
 ## Upgrading
 

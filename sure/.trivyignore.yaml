@@ -1,0 +1,121 @@
+# Trivy exceptions for the Sure app image.
+#
+# Every entry needs a `statement` and an `expired_at`. The release gate stays
+# fail-closed: once an entry expires, the next build fails until it is
+# re-evaluated. Policy: AGENTS.md, "Scan exceptions".
+#
+# Context: Sure 2026.11.30 ships Ruby gems that are already fixed on upstream
+# `main` but not yet in a stable release. They are accepted for wrapper 1.0.0
+# and must be dropped when the next stable is adopted.
+#
+# The Debian findings in the upstream image (openssl, libzstd) are not listed:
+# this Dockerfile runs `apt-get upgrade`, and CI scans the rebuilt image, where
+# the Debian 13 target reports zero findings.
+
+vulnerabilities:
+  # --- Ruby gems: fixed on upstream main, expected in the next stable ---
+
+  - id: GHSA-v99p-m5vm-fqqc
+    paths:
+      - "usr/local/bundle/ruby/3.4.0/specifications/image_processing-1.14.0.gemspec"
+    statement: >-
+      Command execution requires user-controlled loader/saver option names.
+      Sure calls image_processing with hard-coded transformations (Active
+      Storage variants, image cleaning); no request input reaches operation or
+      option names. Upstream main pins 2.2.2. Remove when the next stable ships.
+    expired_at: 2027-01-05
+
+  - id: GHSA-jm85-wxjw-3vv5
+    paths:
+      - "usr/local/bundle/ruby/3.4.0/specifications/image_processing-1.14.0.gemspec"
+    statement: >-
+      Code execution requires user-controlled operations passed to `#apply`.
+      Sure never builds operations from request input. Upstream main pins
+      2.2.2. Remove when the next stable ships.
+    expired_at: 2027-01-05
+
+  - id: GHSA-h4fh-g8xf-8255
+    paths:
+      - "usr/local/bundle/ruby/3.4.0/specifications/oauth2-2.0.22.gemspec"
+    statement: >-
+      Leak requires a cross-origin redirect from the OAuth provider. Sure's
+      OAuth flow targets provider endpoints configured by the operator
+      (Google via omniauth-google-oauth2), not an attacker-controlled host.
+      Fixed in oauth2 2.1.0 on upstream main. Remove when the next stable ships.
+    expired_at: 2027-01-05
+
+  - id: CVE-2026-142592
+    paths:
+      - "usr/local/bundle/ruby/3.4.0/specifications/rack-3.2.8.gemspec"
+    statement: >-
+      Multipart-parser CPU exhaustion. The app is meant for LAN/VPN use behind
+      authentication and exposes no untrusted multipart upload surface. Fixed
+      in rack 3.2.9 on upstream main. Remove when the next stable ships.
+    expired_at: 2027-01-05
+
+  - id: GHSA-58mf-c3jj-277p
+    paths:
+      - "usr/local/bundle/ruby/3.4.0/specifications/rack-3.2.8.gemspec"
+    statement: >-
+      Same issue as CVE-2026-142592, reported under the GHSA identifier. Fixed
+      in rack 3.2.9 on upstream main. Remove when the next stable ships.
+    expired_at: 2027-01-05
+
+  - id: GHSA-g35w-vq7x-8qcv
+    paths:
+      - "usr/local/bundle/ruby/3.4.0/specifications/webauthn-3.4.3.gemspec"
+    statement: >-
+      ReDoS reachable only through unauthenticated passkey (WebAuthn)
+      requests. Passkeys are optional, and the app should not be exposed to the
+      internet. Fixed in webauthn 3.4.4 / 3.5.1 on upstream main. Remove when
+      the next stable ships.
+    expired_at: 2027-01-05
+
+  - id: CVE-2026-144293
+    paths:
+      - "usr/local/bundle/ruby/3.4.0/specifications/websocket-driver-0.9.1.gemspec"
+    statement: >-
+      Memory-exhaustion DoS via crafted WebSocket frames. Only reachable
+      through ActionCable, which this deployment does not expose to untrusted
+      clients. Fixed in websocket-driver 0.9.2 on upstream main. Remove when
+      the next stable ships.
+    expired_at: 2027-01-05
+
+  - id: CVE-2026-144294
+    paths:
+      - "usr/local/bundle/ruby/3.4.0/specifications/websocket-driver-0.9.1.gemspec"
+    statement: >-
+      Second memory-exhaustion issue in the same component, same exposure as
+      CVE-2026-144293. Fixed in websocket-driver 0.9.2 on upstream main. Remove
+      when the next stable ships.
+    expired_at: 2027-01-05
+
+  # --- Rust crate in the bundled Selenium Manager binary ---
+  # Not fixable from this repository: it depends on upstream bumping
+  # selenium-webdriver (currently 4.49.0) past the bundled zip 8.6.0.
+
+  - id: CVE-2026-115905
+    statement: >-
+      Rust `zip` crate inside the selenium-manager binary shipped with
+      selenium-webdriver 4.49.0. That binary only downloads browser drivers and
+      never parses untrusted archives at runtime. Remove when upstream bumps
+      selenium-webdriver.
+    expired_at: 2027-03-31
+
+  - id: CVE-2026-115907
+    statement: >-
+      zip crate inside the selenium-manager binary; not reachable at runtime.
+      Remove when upstream bumps selenium-webdriver.
+    expired_at: 2027-03-31
+
+  - id: CVE-2026-115908
+    statement: >-
+      zip crate inside the selenium-manager binary; not reachable at runtime.
+      Remove when upstream bumps selenium-webdriver.
+    expired_at: 2027-03-31
+
+  - id: CVE-2026-115909
+    statement: >-
+      zip crate inside the selenium-manager binary; not reachable at runtime.
+      Remove when upstream bumps selenium-webdriver.
+    expired_at: 2027-03-31
