@@ -154,6 +154,7 @@ jobs:
           version: v0.77.0
         env:
           NO_COLOR: "true"
+          TRIVY_PLATFORM: ${{ matrix.arch == 'amd64' && 'linux/amd64' || 'linux/arm64' }}
 
       - name: Generate an SBOM
         if: inputs.publish
@@ -167,6 +168,7 @@ jobs:
           skip-setup-trivy: true
         env:
           NO_COLOR: "true"
+          TRIVY_PLATFORM: ${{ matrix.arch == 'amd64' && 'linux/amd64' || 'linux/arm64' }}
 
       - name: Install Cosign
         if: inputs.publish
