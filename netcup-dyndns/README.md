@@ -5,3 +5,13 @@ A Home Assistant app that automatically updates your [netcup](https://www.netcup
 [![Open your Home Assistant instance and show the app repository dialog with this repository pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fbjwo%2Fhomeassistant_apps)
 
 See [DOCS.md](DOCS.md) for installation, configuration, and how it works.
+
+## Security
+
+This app is part of [homeassistant_apps](../README.md), which pins and reviews what it runs. Specific to this app:
+
+- **Pinned upstream.** The upstream image is pinned in the [`Dockerfile`](Dockerfile). Renovate proposes updates only after a three-day cooldown, and I review them before merging.
+- **Prebuilt, signed image.** CI builds `ghcr.io/bjwo/netcup-dyndns` for `amd64` and `aarch64` and signs it with Cosign. Home Assistant pulls the tag that matches `version` in [`config.yaml`](config.yaml).
+- **Scanned.** Trivy scans the image every six hours for fixable CRITICAL/HIGH vulnerabilities; a finding opens an issue.
+- **No extra privileges.** The app requests no `docker_api`, no `privileged` capabilities, and no host PID.
+- **Current gaps.** The upstream image runs as root (it has no `USER`), the app uses `host_network: true` for IPv6 detection, and it mounts `share:rw`. Removing those and adding AppArmor are the next hardening steps.

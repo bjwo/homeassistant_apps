@@ -44,14 +44,18 @@ jobs:
           fi
 
           changed_apps=()
+          monitored_files="config.json config.yaml config.yml Dockerfile run.sh rootfs"
 
           if grep -qE '^\.github/workflows/(builder|build-app)\.ya?ml$' <<< "${changed_files}"; then
             changed_apps=(${APPS})
           else
             for app in ${APPS}; do
-              if grep -q "^${app}/" <<< "${changed_files}"; then
-                changed_apps+=("${app}")
-              fi
+              for file in ${monitored_files}; do
+                if grep -q "^${app}/${file}" <<< "${changed_files}"; then
+                  changed_apps+=("${app}")
+                  break
+                fi
+              done
             done
           fi
 

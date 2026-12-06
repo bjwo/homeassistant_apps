@@ -34,6 +34,44 @@ This does not make the apps risk-free. It moves the trust decision from "whoever
 
 Or use the badge at the top of this page.
 
+## Security measures
+
+These are the controls this repository actually uses. Each app's README records its upstream pin and its own permissions.
+
+### Dependency updates
+
+- [Mend Renovate](https://www.mend.io/renovate/) Community Cloud checks the repository every four hours. It is free for public and private repositories; thank you to Mend for hosting it.
+- The configuration extends `config:best-practices`, so container images are pinned by digest and GitHub Actions by commit SHA.
+- A new upstream image is not proposed until its tag has been public for three days (`minimumReleaseAge`), giving the ecosystem time to notice a compromised release.
+- GitHub Actions updates are grouped into one weekly pull request.
+- Nothing is auto-merged. I review the diff and the upstream notes, bump the app version, add a changelog entry, and merge by hand.
+- Configuration: [`.github/renovate.json`](.github/renovate.json).
+
+### Builds and images
+
+- Images are built in GitHub Actions from the pinned Dockerfile, not on the Home Assistant device.
+- They are published to GHCR as multi-arch `amd64`/`aarch64` images.
+- Every image is signed with Cosign using GitHub OIDC and carries OCI labels for its source and revision.
+- A version guard refuses to publish an existing version tag, and `skip-existing` prevents overwriting per-arch images.
+- The app version is its own SemVer and is not tied to the upstream version.
+
+### Vulnerability scanning
+
+- [Trivy](https://trivy.dev/) scans the built image every six hours for fixable CRITICAL/HIGH vulnerabilities.
+- Results go to the Actions job summary, the GitHub code scanning tab (SARIF), and an issue that mentions me.
+- Renovate's vulnerability alerts also skip the cooldown, but they only cover manifest-based dependencies. Trivy is what covers the container image.
+- A known critical fix bypasses the three-day cooldown: bump the `FROM` tag or digest, bump `version`, merge, and release by hand.
+
+### Least privilege
+
+- Apps request no `docker_api`, no `privileged` capabilities, and no host PID.
+- Current gaps: the netcup app runs as root (the upstream image has no `USER`), uses `host_network: true` for IPv6 detection, and mounts `share:rw`. Removing those and adding AppArmor are the next hardening steps.
+
+### Repository controls
+
+- Changes are made through pull requests, and the build workflow runs on every pull request.
+- Branch protection with required reviews and checks is the next step; it is not enforced yet.
+
 ## Renamed from `ha-netcup-dyndns`
 
 This repository used to be called `ha-netcup-dyndns`. It is now `homeassistant_apps`, because it holds more than one app.
@@ -48,45 +86,6 @@ To migrate an existing install:
 4. Verify it works, then uninstall the old instance and remove the old repository.
 
 Running both for a short while is harmless for the DNS updater.
-
-## How I keep this trustworthy
-
-These are the rules this repository is built around:
-
-- Pin container base images and upstream images to a specific version or digest, never a floating tag.
-- Let Renovate propose dependency updates, with digest pinning and a review gate.
-- Pin GitHub Actions to a commit SHA.
-- Build images in CI from pinned inputs, and keep the build reproducible.
-- Keep app permissions, mounts, and API roles as small as the app allows.
-- Record the upstream project, version, and license for every wrapped app.
-
-Some of this is still being rolled out; each app's documentation says what it currently pins.
-
-## Dependency updates
-
-Dependency updates are handled by [Mend Renovate](https://www.mend.io/renovate/) through the free **Mend Renovate Community Cloud** app, which Mend provides for public and private repositories at no cost. Thank you to Mend for hosting it.
-
-The configuration lives in [`.github/renovate.json`](.github/renovate.json). It extends Renovate's `config:best-practices`, so container images and GitHub Actions are pinned by digest and commit SHA instead of a mutable tag.
-
-Renovate checks this repository every four hours, which is the Community Cloud schedule. It opens pull requests for:
-
-- **GitHub Actions**, grouped into one weekly update. The weekly schedule only batches those PRs; the check itself still runs every four hours.
-- **Container images**, pinned by digest. A new upstream image is not proposed until its tag has been public for three days (`minimumReleaseAge`), so a compromised release has time to be noticed before it reaches me.
-
-Updates are never merged automatically. I review the diff and the upstream release notes, bump the app version, add a changelog entry, and merge by hand. The cooldown and the review gate are the point: they turn "automatically up to date" into "deliberately up to date."
-
-## Container images
-
-Images are built and published to `ghcr.io/bjwo/netcup-dyndns` by GitHub Actions whenever the app version changes. They are multi-arch (`amd64`, `aarch64`) and signed with Cosign. Home Assistant pulls the tag matching `version` in the app's `config.yaml`.
-
-## Security fixes
-
-The three-day cooldown is for normal updates only. A security fix does not wait for it.
-
-- **Detection.** Renovate's vulnerability alerts skip the cooldown, but they only cover manifest-based dependencies and do not scan this Docker image. The image is covered by a scheduled [Trivy](https://trivy.dev/) scan instead. It runs every six hours and opens an issue for fixable CRITICAL/HIGH findings.
-- **Response.** If a fixed image is available, bump the `FROM` tag or digest in `netcup-dyndns/Dockerfile`, bump `version`, add a changelog entry, merge, and tag the release. Do not wait for the Renovate PR or the cooldown.
-- **If upstream has no fix yet.** Stop the app or restrict it while you wait; a DNS updater can be paused without losing DNS records. Rebuild from a patched base if you can.
-- **Blast radius.** The upstream image runs as root (it has no `USER`), and the app uses `host_network: true`. Reducing both, adding AppArmor, and dropping the unused `share:rw` mount are the next hardening steps.
 
 ## License
 

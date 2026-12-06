@@ -14,6 +14,7 @@ on:
 permissions:
   contents: read
   issues: write
+  security-events: write
 
 jobs:
   scan:
@@ -24,6 +25,28 @@ jobs:
 
       - name: Build the app image
         run: docker build -t local/netcup-dyndns:scan netcup-dyndns
+
+      - name: Generate a SARIF report
+        id: trivy-sarif
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: local/netcup-dyndns:scan
+          format: sarif
+          output: trivy-results.sarif
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          scanners: vuln
+          exit-code: "0"
+          version: v0.77.0
+        env:
+          NO_COLOR: "true"
+
+      - name: Upload SARIF to code scanning
+        if: always() && hashFiles('trivy-results.sarif') != ''
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          sarif_file: trivy-results.sarif
+          category: trivy-container
 
       - name: Scan for fixable CRITICAL and HIGH vulnerabilities
         id: trivy
@@ -37,6 +60,7 @@ jobs:
           scanners: vuln
           exit-code: "1"
           version: v0.77.0
+          skip-setup-trivy: true
         env:
           NO_COLOR: "true"
         continue-on-error: true
