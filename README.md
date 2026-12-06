@@ -51,6 +51,7 @@ These are the controls this repository actually uses. Each app's README records 
 
 - Images are built in GitHub Actions from the pinned Dockerfile, not on the Home Assistant device.
 - They are published to GHCR as multi-arch `amd64`/`aarch64` images.
+- The GHCR package is public, so Home Assistant pulls it anonymously.
 - Every image is signed with Cosign using GitHub OIDC and carries OCI labels for its source and revision.
 - A version guard refuses to publish an existing version tag, and `skip-existing` prevents overwriting per-arch images.
 - The app version is its own SemVer and is not tied to the upstream version.
@@ -59,6 +60,7 @@ These are the controls this repository actually uses. Each app's README records 
 
 - [Trivy](https://trivy.dev/) scans the built image every six hours for fixable CRITICAL/HIGH vulnerabilities.
 - Results go to the Actions job summary, the GitHub code scanning tab (SARIF), and an issue that mentions me.
+- The SARIF upload is limited to CRITICAL/HIGH so the code scanning tab stays focused.
 - Renovate's vulnerability alerts also skip the cooldown, but they only cover manifest-based dependencies. Trivy is what covers the container image.
 - A known critical fix bypasses the three-day cooldown: bump the `FROM` tag or digest, bump `version`, merge, and release by hand.
 
@@ -69,8 +71,9 @@ These are the controls this repository actually uses. Each app's README records 
 
 ### Repository controls
 
-- Changes are made through pull requests, and the build workflow runs on every pull request.
-- Branch protection with required reviews and checks is the next step; it is not enforced yet.
+- `main` is protected by the **Protect main** ruleset: changes must go through a pull request, the `CI` check must pass, branches must be up to date, and force pushes and branch deletion are blocked. There is no bypass actor.
+- `CI` is a single gate that passes when app discovery succeeds and the per-app build either succeeds or is skipped (for a docs-only change).
+- GitHub security settings: dependency graph and Dependabot alerts are on as an alert feed for Renovate; private vulnerability reporting is on; secret scanning and push protection are on; code scanning receives the Trivy SARIF. Dependabot's own PR features and CodeQL are off, because Renovate owns updates and there is no CodeQL-supported code.
 
 ## Renamed from `ha-netcup-dyndns`
 

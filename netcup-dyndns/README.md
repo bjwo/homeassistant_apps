@@ -11,7 +11,8 @@ See [DOCS.md](DOCS.md) for installation, configuration, and how it works.
 This app is part of [homeassistant_apps](../README.md), which pins and reviews what it runs. Specific to this app:
 
 - **Pinned upstream.** The upstream image is pinned in the [`Dockerfile`](Dockerfile). Renovate proposes updates only after a three-day cooldown, and I review them before merging.
-- **Prebuilt, signed image.** CI builds `ghcr.io/bjwo/netcup-dyndns` for `amd64` and `aarch64` and signs it with Cosign. Home Assistant pulls the tag that matches `version` in [`config.yaml`](config.yaml).
-- **Scanned.** Trivy scans the image every six hours for fixable CRITICAL/HIGH vulnerabilities; a finding opens an issue.
+- **Prebuilt, signed image.** CI builds `ghcr.io/bjwo/netcup-dyndns` for `amd64` and `aarch64` and signs it with Cosign. The GHCR package is public, so Home Assistant pulls it anonymously; it uses the tag that matches `version` in [`config.yaml`](config.yaml).
+- **Reviewed changes.** `main` is protected: changes go through a pull request and must pass the repository `CI` check.
+- **Scanned.** Trivy scans the image every six hours for fixable CRITICAL/HIGH vulnerabilities; a finding opens an issue and appears in the code scanning tab.
 - **No extra privileges.** The app requests no `docker_api`, no `privileged` capabilities, and no host PID.
 - **Current gaps.** The upstream image runs as root (it has no `USER`), the app uses `host_network: true` for IPv6 detection, and it mounts `share:rw`. Removing those and adding AppArmor are the next hardening steps.
