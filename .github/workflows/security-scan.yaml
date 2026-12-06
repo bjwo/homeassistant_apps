@@ -38,6 +38,7 @@ jobs:
           scanners: vuln
           exit-code: "0"
           version: v0.77.0
+          limit-severities-for-sarif: true
         env:
           NO_COLOR: "true"
 
