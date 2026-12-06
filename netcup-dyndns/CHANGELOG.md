@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.0.2
+
+- Updated the upstream image to `stecklars/dynamic-dns-netcup-api` v7.0.2.
+- Rebuilt on the upstream v7.0.2 image, picking up its current base packages.
+
 ## 8.0.1
 
 - Images are now built and published to `ghcr.io/bjwo/netcup-dyndns` by GitHub Actions, signed with Cosign.
