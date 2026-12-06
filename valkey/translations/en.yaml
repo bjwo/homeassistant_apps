@@ -1,0 +1,35 @@
+configuration:
+  requirepass:
+    name: Password
+    description: >-
+      Required. Clients must authenticate with this password. Generate one with
+      `openssl rand -hex 32`. Use only letters and digits (no quotes or
+      backslashes).
+  maxmemory:
+    name: Maximum memory
+    description: >-
+      Memory limit, for example `256mb` or `1gb`. `0` means no limit. When the
+      limit is reached, the eviction policy applies.
+  maxmemory_policy:
+    name: Eviction policy
+    description: >-
+      What to do when `maxmemory` is reached. `noeviction` returns errors
+      instead of deleting keys.
+  appendonly:
+    name: Append-only persistence
+    description: >-
+      Write every change to the append-only file. Recommended for data you care
+      about; slower than snapshots alone.
+  save:
+    name: Snapshot schedule
+    description: >-
+      Redis-style save points, for example `3600 1 300 100 60 10000`. Leave
+      empty to disable snapshots (append-only still applies).
+  loglevel:
+    name: Log level
+    description: One of `debug`, `verbose`, `notice`, `warning`.
+  databases:
+    name: Number of databases
+    description: >-
+      Logical databases (default 16). Only affects new installs; existing
+      databases are kept when you increase it.
