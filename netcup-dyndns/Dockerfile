@@ -1,7 +1,8 @@
 FROM stecklars/dynamic-dns-netcup-api:v7.0.2@sha256:ef6db5a4a2b6741ab6ee4146a2025252c756042b5105420411efca2138047577
 
-# Install bash and jq for Home Assistant app options parsing
-RUN apk add --no-cache bash jq
+# Apply the current Alpine security updates, then install the app's tools.
+RUN apk upgrade --no-cache \
+    && apk add --no-cache bash jq
 
 # Copy app run script
 COPY run.sh /app/run.sh
