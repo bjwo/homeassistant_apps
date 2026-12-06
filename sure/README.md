@@ -16,4 +16,5 @@ See [DOCS.md](DOCS.md) for the PostgreSQL/Redis prerequisites, installation, opt
 - **Least privilege.** No `host_network`, `privileged` capabilities, `docker_api`, or `host_pid`.
 - **Contained.** A complain-mode AppArmor profile is loaded; it logs what would be blocked before enforcement.
 - **External services.** PostgreSQL and Redis are not bundled; they are additional trust boundaries. See [DOCS.md](DOCS.md).
+- **Documented exceptions.** Known findings that are not reachable in this deployment are listed with a reason and an expiry date in [`.trivyignore.yaml`](.trivyignore.yaml). The release gate fails once an entry expires. See [DOCS.md](DOCS.md#known-scan-exceptions).
 - **License.** Sure is AGPL-3.0; the upstream license is included in [LICENSE](LICENSE), and the pinned commit is recorded in [UPSTREAM.md](UPSTREAM.md).
