@@ -33,37 +33,73 @@ The first start runs `rails db:prepare`, which creates the database if the Postg
 
 ## Options
 
-| Option | Default | Description |
+### Required
+
+| Option | What it does |
+| --- | --- |
+| `secret_key_base` | Rails secret for sessions and encryption. Generate once with `openssl rand -hex 64`. Never change it after the first start: sessions and encrypted data become unreadable. |
+| `postgres_password` | Password for the PostgreSQL user. |
+| `redis_password` | Valkey's `requirepass`. The wrapper inserts it into `redis_url`. |
+
+### PostgreSQL
+
+| Option | Default | What it does |
 | --- | --- | --- |
-| `secret_key_base` | required | Rails secret. Generate with `openssl rand -hex 64`; do not change it after first start. |
-| `postgres_host` | `172.30.32.1` | PostgreSQL host. |
+| `postgres_host` | `172.30.32.1` | Host name or IP of PostgreSQL. `172.30.32.1` is the Home Assistant host. |
 | `postgres_port` | `5432` | PostgreSQL port. |
-| `postgres_user` | `postgres` | PostgreSQL user. |
-| `postgres_password` | required | PostgreSQL password. |
-| `postgres_db` | `sure_production` | Database name; created by `db:prepare` if permitted. |
-| `redis_url` | `redis://59d2cbac-valkey:6379/1` | Redis URL. Points at the Valkey app by default. |
-| `redis_password` | empty | Valkey `requirepass`. Added to `redis_url` automatically. |
-| `self_hosted` | `true` | Self-hosted mode. |
-| `onboarding_state` | `open` | `open`, `closed`, or `invite_only`. |
-| `rails_force_ssl` | `false` | Force SSL; only behind HTTPS. |
-| `rails_assume_ssl` | `false` | Assume SSL; only behind a TLS proxy. |
-| `app_domain` | optional | Public URL for WebAuthn/OIDC. |
-| `openai_access_token` | optional | Enables AI features; incurs API costs. |
-| `openai_model` | optional | OpenAI model name. |
-| `sidekiq_cron_grace_period_seconds` | `600` | Seconds a missed scheduled job may run late. |
+| `postgres_user` | `postgres` | User Sure connects as. It must be allowed to create `postgres_db`, or the database must already exist. |
+| `postgres_db` | `sure_production` | Database name. Created by `rails db:prepare` on first start. |
+
+### Redis
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `redis_url` | `redis://59d2cbac-valkey:6379/1` | Redis URL. Points at the Valkey app on the internal network. Use `redis://172.30.32.1:6379/1` to go through the published host port. |
+| `redis_password` | empty | Valkey's `requirepass`. Added to the URL automatically; credentials already present in the URL win. |
+
+### Access
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `self_hosted` | `true` | Self-hosted behaviour: local accounts, no invitation emails, self-hosting settings page. Keep it on. |
+| `rails_force_ssl` | `false` | Redirect every request to HTTPS. Enable only when Sure is served over HTTPS. |
+| `rails_assume_ssl` | `false` | Trust `X-Forwarded-Proto` from a TLS-terminating proxy. Enable behind a reverse proxy. |
+| `app_domain` | empty | Public host name, without scheme (for example `sure.example.com`). Used for links in emails and for WebAuthn. Optional for LAN-only use. |
+
+### Onboarding
+
+`onboarding_state` controls who may create an account:
+
+| Value | Behaviour |
+| --- | --- |
+| `open` | Anyone who can reach the app. The first account becomes admin and creates the family. |
+| `closed` | No registrations at all. This also blocks invitation links. |
+| `invite_only` | Registration needs an invitation. With a default family set under Settings → Self-Hosting, signups join that family without a code; otherwise they need an invitation link or a single-use invite code. |
+
+Set it in **Settings → Self-Hosting**. The app option only seeds the initial value: once you change it in the UI, the value stored in the database wins and the option no longer overrides it.
+
+### Invitations and email
+
+- Create an invitation in **Settings → Profile Info** (email address and role).
+- Self-hosted Sure **never sends invitation emails** — copy the link from that page and send it yourself. The link uses the host you were browsing, so use the address the invitee will use.
+- Invite codes, for `invite_only` without a default family, are generated under Settings → Self-Hosting.
+- Email is optional. It is only used for email-change confirmation, rule notifications, and the PDF-import follow-up. This wrapper does not expose SMTP settings yet, so leave **Require email confirmation** off in Settings → Self-Hosting.
+
+### AI and background jobs
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `openai_access_token` | empty | Optional OpenAI API key. Enables AI features and incurs API costs. |
+| `openai_model` | empty | Model used for AI features, for example `gpt-4o-mini`. |
+| `sidekiq_cron_grace_period_seconds` | `600` | How many seconds a missed scheduled job may still run late. |
 
 ## Redis (Valkey)
 
-Sure needs Redis for caching and background jobs. The [Valkey](../valkey/) app in this repository is the intended pairing:
+The [Valkey](../valkey/) app in this repository is the intended pairing. It is reachable on the internal network as `59d2cbac-valkey` (the app ID with `_` replaced by `-`), which is why the default `redis_url` points there.
 
-- It is reachable on the internal network as `59d2cbac-valkey` (the app ID with `_` replaced by `-`) on port `6379`.
-- The default `redis_url` already points there: `redis://59d2cbac-valkey:6379/1`.
-- Set `redis_password` to Valkey's `requirepass` value. The wrapper adds it to the URL, so you do not have to edit `redis_url`.
-- To go through the published host port instead, use `redis://172.30.32.1:6379/1` with the same `redis_password`.
+If Sure returns HTTP 500 and the log shows `NOAUTH Authentication required`, `redis_password` is missing or wrong.
 
-If Sure returns HTTP 500 and the log shows `NOAUTH Authentication required`, the Redis password is missing or wrong.
-
-## Access
+## Web access
 
 Sure does not support ingress: it builds absolute asset and API paths, which break under the changing ingress subpath. Use the **Open Web UI** button on the app page instead. It opens the published host port (container port `3000`); the host port is shown in the app's **Network** settings.
 

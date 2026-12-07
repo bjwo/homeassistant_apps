@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3
+
+- Explain every option in `DOCS.md` and on the configuration screen.
+- Document the onboarding states, invitations, invite codes and email behaviour.
+- Add a description for the web interface port.
+
 ## 1.0.2
 
 - Add a `redis_password` option; the wrapper adds it to `redis_url`.
