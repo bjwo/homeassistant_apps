@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2
+
+- Add a `redis_password` option; the wrapper adds it to `redis_url`.
+- Point the default `redis_url` at the Valkey app (`redis://59d2cbac-valkey:6379/1`).
+- Document that Sure does not support ingress (absolute asset and API paths).
+
 ## 1.0.1
 
 - Log the wrapper version and repository URL at startup.

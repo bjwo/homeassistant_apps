@@ -2,7 +2,7 @@ name: "Sure"
 description: "Self-hosted personal finance app (Sure)"
 url: "https://github.com/bjwo/homeassistant_apps/tree/main/sure"
 image: "ghcr.io/bjwo/sure"
-version: "1.0.1"
+version: "1.0.2"
 slug: "sure"
 arch:
   - amd64
@@ -23,7 +23,8 @@ options:
   postgres_port: 5432
   postgres_user: "postgres"
   postgres_db: "sure_production"
-  redis_url: "redis://172.30.32.1:6379/1"
+  redis_url: "redis://59d2cbac-valkey:6379/1"
+  redis_password: ""
   self_hosted: true
   onboarding_state: "open"
   rails_force_ssl: false
@@ -37,6 +38,7 @@ schema:
   postgres_password: password
   postgres_db: str
   redis_url: str
+  redis_password: password?
   self_hosted: bool
   onboarding_state: list(open|closed|invite_only)
   rails_force_ssl: bool
