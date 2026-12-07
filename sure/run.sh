@@ -30,7 +30,26 @@ export POSTGRES_USER="$(get postgres_user)"
 export POSTGRES_DB="$(get postgres_db)"
 export DB_HOST="$(get postgres_host)"
 export DB_PORT="$(get postgres_port)"
-export REDIS_URL="$(get redis_url)"
+
+REDIS_URL_VALUE="$(get redis_url)"
+REDIS_PASSWORD_VALUE="$(get redis_password)"
+if [ -n "$REDIS_PASSWORD_VALUE" ]; then
+    case "$REDIS_URL_VALUE" in
+        *"@"*) ;;  # credentials already present in the URL
+        redis://*)
+            REDIS_URL_VALUE="redis://:${REDIS_PASSWORD_VALUE}@${REDIS_URL_VALUE#redis://}"
+            ;;
+        rediss://*)
+            REDIS_URL_VALUE="rediss://:${REDIS_PASSWORD_VALUE}@${REDIS_URL_VALUE#rediss://}"
+            ;;
+        *)
+            echo "[ERROR] redis_url must start with redis:// or rediss://" >&2
+            exit 1
+            ;;
+    esac
+fi
+export REDIS_URL="$REDIS_URL_VALUE"
+
 export SELF_HOSTED="$(get self_hosted)"
 export ONBOARDING_STATE="$(get onboarding_state)"
 export RAILS_FORCE_SSL="$(get rails_force_ssl)"

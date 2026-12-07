@@ -26,7 +26,7 @@ The upstream add-on recommends community PostgreSQL and Redis apps. Those are ad
 2. Install and start PostgreSQL and Redis; set strong passwords.
 3. Install **Sure**.
 4. Set `secret_key_base` to the output of `openssl rand -hex 64`. Keep it stable across upgrades.
-5. Set `postgres_password`, and adjust `postgres_host`, `postgres_port`, `postgres_user`, `postgres_db`, and `redis_url` if needed.
+5. Set `postgres_password` and `redis_password` (the Valkey app's `requirepass`). Adjust `postgres_host`, `postgres_port`, `postgres_user`, `postgres_db`, and `redis_url` if needed.
 6. Start the app and open `http://<home-assistant-host>:3000`.
 
 The first start runs `rails db:prepare`, which creates the database if the PostgreSQL user has permission and applies migrations.
@@ -41,7 +41,8 @@ The first start runs `rails db:prepare`, which creates the database if the Postg
 | `postgres_user` | `postgres` | PostgreSQL user. |
 | `postgres_password` | required | PostgreSQL password. |
 | `postgres_db` | `sure_production` | Database name; created by `db:prepare` if permitted. |
-| `redis_url` | `redis://172.30.32.1:6379/1` | Redis URL, including a password if set. |
+| `redis_url` | `redis://59d2cbac-valkey:6379/1` | Redis URL. Points at the Valkey app by default. |
+| `redis_password` | empty | Valkey `requirepass`. Added to `redis_url` automatically. |
 | `self_hosted` | `true` | Self-hosted mode. |
 | `onboarding_state` | `open` | `open`, `closed`, or `invite_only`. |
 | `rails_force_ssl` | `false` | Force SSL; only behind HTTPS. |
@@ -50,6 +51,21 @@ The first start runs `rails db:prepare`, which creates the database if the Postg
 | `openai_access_token` | optional | Enables AI features; incurs API costs. |
 | `openai_model` | optional | OpenAI model name. |
 | `sidekiq_cron_grace_period_seconds` | `600` | Seconds a missed scheduled job may run late. |
+
+## Redis (Valkey)
+
+Sure needs Redis for caching and background jobs. The [Valkey](../valkey/) app in this repository is the intended pairing:
+
+- It is reachable on the internal network as `59d2cbac-valkey` (the app ID with `_` replaced by `-`) on port `6379`.
+- The default `redis_url` already points there: `redis://59d2cbac-valkey:6379/1`.
+- Set `redis_password` to Valkey's `requirepass` value. The wrapper adds it to the URL, so you do not have to edit `redis_url`.
+- To go through the published host port instead, use `redis://172.30.32.1:6379/1` with the same `redis_password`.
+
+If Sure returns HTTP 500 and the log shows `NOAUTH Authentication required`, the Redis password is missing or wrong.
+
+## Access
+
+Sure does not support ingress: it builds absolute asset and API paths, which break under the changing ingress subpath. Use the **Open Web UI** button on the app page instead. It opens the published host port (container port `3000`); the host port is shown in the app's **Network** settings.
 
 ## Data and backups
 
@@ -94,7 +110,7 @@ Bump the app version in this repository; CI publishes the image. Keep `secret_ke
 
 - **App unhealthy:** check `/up`, the app logs, and PostgreSQL/Redis connectivity.
 - **Database errors:** verify `postgres_host`, `postgres_port`, `postgres_user`, `postgres_password`, `postgres_db`, and that the user can create the database.
-- **Redis errors:** verify `redis_url` and any password.
+- **Redis errors:** verify `redis_url`, `redis_password`, and that the Valkey app is running.
 - **WebAuthn/OIDC:** set `app_domain` and the matching upstream settings.
 
 ## License and source

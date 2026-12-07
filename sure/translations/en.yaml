@@ -16,7 +16,15 @@ configuration:
     description: Created automatically if the user can create databases.
   redis_url:
     name: Redis URL
-    description: Example `redis://172.30.32.1:6379/1`.
+    description: >-
+      Defaults to the Valkey app (`redis://59d2cbac-valkey:6379/1`). Use
+      `redis://172.30.32.1:6379/1` to go through the published host port.
+  redis_password:
+    name: Redis password
+    description: >-
+      The Valkey `requirepass` value. Added to `redis_url` automatically. Use
+      only letters and digits. Leave empty if the URL already contains
+      credentials or Redis has no password.
   self_hosted:
     name: Self-hosted mode
   onboarding_state:
