@@ -2,7 +2,7 @@ name: "Sure"
 description: "Self-hosted personal finance app (Sure)"
 url: "https://github.com/bjwo/homeassistant_apps/tree/main/sure"
 image: "ghcr.io/bjwo/sure"
-version: "1.0.2"
+version: "1.0.3"
 slug: "sure"
 arch:
   - amd64
@@ -12,6 +12,8 @@ startup: application
 boot: auto
 ports:
   3000/tcp: 3000
+ports_description:
+  3000/tcp: "Web interface"
 webui: "http://[HOST]:[PORT:3000]"
 watchdog: "http://[HOST]:[PORT:3000]/up"
 apparmor: true

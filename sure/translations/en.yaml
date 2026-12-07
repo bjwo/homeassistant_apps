@@ -1,47 +1,82 @@
 configuration:
   secret_key_base:
     name: Secret key base
-    description: Generate with `openssl rand -hex 64`. Keep it stable across upgrades.
+    description: >-
+      Rails secret for sessions and encryption. Generate once with
+      `openssl rand -hex 64` and never change it after the first start;
+      changing it invalidates sessions and encrypted data.
   postgres_host:
     name: PostgreSQL host
-    description: Hostname or IP of the PostgreSQL server.
+    description: >-
+      Host name or IP of the PostgreSQL server. `172.30.32.1` is the Home
+      Assistant host; use the PostgreSQL app's host name when it runs as an app.
   postgres_port:
     name: PostgreSQL port
+    description: Port of the PostgreSQL server, usually 5432.
   postgres_user:
     name: PostgreSQL user
+    description: >-
+      User Sure connects as. On first start it must be allowed to create the
+      database, or `postgres_db` must already exist.
   postgres_password:
     name: PostgreSQL password
+    description: Password for the PostgreSQL user.
   postgres_db:
     name: PostgreSQL database
-    description: Created automatically if the user can create databases.
+    description: >-
+      Database name. Created on first start when the user may create
+      databases.
   redis_url:
     name: Redis URL
     description: >-
-      Defaults to the Valkey app (`redis://59d2cbac-valkey:6379/1`). Use
-      `redis://172.30.32.1:6379/1` to go through the published host port.
+      Redis/Valkey URL. The default points at the Valkey app on the internal
+      network. Use `redis://172.30.32.1:6379/1` to go through the published
+      host port instead.
   redis_password:
     name: Redis password
     description: >-
-      The Valkey `requirepass` value. Added to `redis_url` automatically. Use
+      The Valkey `requirepass` value. Added to `redis_url` automatically; use
       only letters and digits. Leave empty if the URL already contains
       credentials or Redis has no password.
   self_hosted:
     name: Self-hosted mode
+    description: >-
+      Keep this on. It enables self-hosted behaviour: local accounts, no
+      invitation emails, and the self-hosting settings page.
   onboarding_state:
     name: Onboarding state
-    description: "`open`, `closed`, or `invite_only`."
+    description: >-
+      Who may create an account. `open`: anyone who can reach the app.
+      `closed`: nobody, including invitation links. `invite_only`: only with an
+      invitation, an invite code, or a default family. After the first start,
+      change this in Settings → Self-Hosting; that value wins over this option.
   rails_force_ssl:
     name: Force SSL
+    description: >-
+      Redirect every request to HTTPS. Enable only when Sure is reached through
+      HTTPS.
   rails_assume_ssl:
     name: Assume SSL
+    description: >-
+      Trust the `X-Forwarded-Proto` header from a TLS-terminating proxy. Enable
+      behind a reverse proxy that terminates HTTPS.
   app_domain:
     name: App domain
-    description: Optional public URL for WebAuthn/OIDC.
+    description: >-
+      Public host name Sure is reached at, without a scheme (for example
+      `sure.example.com`). Used for links in emails and for WebAuthn. Optional
+      for LAN-only use.
   openai_access_token:
     name: OpenAI access token
-    description: Optional; enables AI features and incurs API costs.
+    description: >-
+      Optional OpenAI API key. Enables the AI features and incurs API costs.
   openai_model:
     name: OpenAI model
+    description: >-
+      Model used for AI features, for example `gpt-4o-mini`.
   sidekiq_cron_grace_period_seconds:
     name: Sidekiq cron grace period
-    description: Seconds a missed scheduled job may run late.
+    description: >-
+      How many seconds a missed scheduled job may still run late.
+network:
+  3000/tcp: Web interface
