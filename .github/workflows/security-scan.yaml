@@ -104,15 +104,30 @@ jobs:
           NO_COLOR: "true"
         continue-on-error: true
 
-      - name: Add the report to the job summary
+      - name: Reduce the report to its findings
         if: always()
         run: |
           report="trivy-${{ matrix.app }}.txt"
+          findings="trivy-${{ matrix.app }}-findings.txt"
           if [ -s "${report}" ]; then
+            # The table starts with a package summary that lists every
+            # package in the image, which is far too large for an issue body.
+            # Everything from the legend on is the findings themselves.
+            awk 'seen{print} /^Legend:/{seen=1}' "${report}" > "${findings}"
+            if [ ! -s "${findings}" ]; then
+              cp "${report}" "${findings}"
+            fi
+          fi
+
+      - name: Add the report to the job summary
+        if: always()
+        run: |
+          findings="trivy-${{ matrix.app }}-findings.txt"
+          if [ -s "${findings}" ]; then
             {
               echo "### ${{ matrix.app }} container vulnerabilities"
               echo '```'
-              cat "${report}"
+              cat "${findings}"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -123,13 +138,20 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           title="Critical container vulnerabilities in ${{ matrix.app }}"
+          body=$(cat "trivy-${{ matrix.app }}-findings.txt" 2>/dev/null || cat "trivy-${{ matrix.app }}.txt" 2>/dev/null || true)
+          # GitHub rejects issue bodies over 65,536 characters.
+          if [ ${#body} -gt 60000 ]; then
+            body="${body:0:60000}
+
+          _Report truncated to 60,000 characters. The full table is in the workflow run summary._"
+          fi
           {
             echo "@bjwo a scheduled container scan found fixable CRITICAL/HIGH vulnerabilities in the ${{ matrix.app }} image."
             echo
             echo "Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
             echo
             echo '```'
-            cat "trivy-${{ matrix.app }}.txt"
+            printf '%s\n' "${body}"
             echo '```'
           } > trivy-issue.md
           number=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
