@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4
+
+- Rebuild to pick up the Debian glibc security update (CVE-2026-136270).
+
 ## 1.0.3
 
 - Explain every option in `DOCS.md` and on the configuration screen.
