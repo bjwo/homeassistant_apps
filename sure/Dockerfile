@@ -13,10 +13,11 @@ ENV DEBIAN_FRONTEND=noninteractive
 # Apply current Debian security updates and install the HA helpers.
 RUN apt-get update \
     && apt-get upgrade -y \
-    && apt-get install -y --no-install-recommends jq gosu \
+    && apt-get install -y --no-install-recommends jq gosu supervisor \
     && rm -rf /var/lib/apt/lists/*
 
 COPY run.sh /usr/local/bin/run.sh
+COPY supervisord.conf /etc/supervisor/conf.d/sure.conf
 RUN chmod +x /usr/local/bin/run.sh \
     && mkdir -p /data/storage \
     && chown -R 1000:1000 /data

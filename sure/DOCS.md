@@ -103,6 +103,10 @@ If Sure returns HTTP 500 and the log shows `NOAUTH Authentication required`, `re
 
 Sure does not support ingress: it builds absolute asset and API paths, which break under the changing ingress subpath. Use the **Open Web UI** button on the app page instead. It opens the published host port (container port `3000`); the host port is shown in the app's **Network** settings.
 
+## Background jobs
+
+The app runs two processes in the same container: the Rails web server and a Sidekiq worker. Imports, bank syncs, PDF extraction and scheduled jobs are processed by the worker — without it an import stays pending forever. The worker uses the same PostgreSQL and Redis settings as the web process, and supervisor restarts either process if it exits.
+
 ## Data and backups
 
 - `/data/storage` — Active Storage files. The app's HA backup is `cold` and includes `/data`.
@@ -147,6 +151,7 @@ Bump the app version in this repository; CI publishes the image. Keep `secret_ke
 - **App unhealthy:** check `/up`, the app logs, and PostgreSQL/Redis connectivity.
 - **Database errors:** verify `postgres_host`, `postgres_port`, `postgres_user`, `postgres_password`, `postgres_db`, and that the user can create the database.
 - **Redis errors:** verify `redis_url`, `redis_password`, and that the Valkey app is running.
+- **Import stays pending:** the Sidekiq worker is not running. Check the log for its startup line; supervisor should keep both processes up.
 - **WebAuthn/OIDC:** set `app_domain` and the matching upstream settings.
 
 ## License and source

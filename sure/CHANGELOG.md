@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.5
+
+- Run the Sidekiq worker alongside the web process, so imports, bank syncs,
+  PDF extraction and scheduled jobs are processed.
+
 ## 1.0.4
 
 - Rebuild to pick up the Debian glibc security update (CVE-2026-136270).

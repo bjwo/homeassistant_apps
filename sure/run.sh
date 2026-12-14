@@ -75,6 +75,18 @@ chown -R 1000:1000 /data
 rm -rf /rails/storage
 ln -s /data/storage /rails/storage
 
+# jemalloc reduces memory fragmentation. The upstream entrypoint sets it too;
+# we need it here because the web and worker processes are started by supervisor.
+JEMALLOC="/usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2"
+if [ -f "$JEMALLOC" ]; then
+    export LD_PRELOAD="${LD_PRELOAD:+${LD_PRELOAD}:}${JEMALLOC}"
+fi
+
 echo "[INFO] Running ${APP_REPOSITORY:-https://github.com/bjwo/homeassistant_apps} Sure app version: ${APP_VERSION:-unknown}"
-echo "[INFO] Starting Sure on port 3000"
-exec gosu 1000:1000 /rails/bin/docker-entrypoint "$@"
+
+# Prepare the schema once before either process starts. Sidekiq needs the
+# database ready, and two concurrent db:prepare runs would race.
+gosu 1000:1000 /rails/bin/rails db:prepare
+
+echo "[INFO] Starting Sure web and worker on port 3000"
+exec /usr/bin/supervisord -c /etc/supervisor/supervisord.conf
