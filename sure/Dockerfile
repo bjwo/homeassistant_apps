@@ -1,4 +1,4 @@
-FROM ghcr.io/we-promise/sure:stable@sha256:028986bfc868cd3d3ba58a82b85aa741700ecf7d3a1da29e2592f3278c533913
+FROM ghcr.io/we-promise/sure:stable@sha256:e0b7770bfcbeb6ea02a9508bd53b12ee20822c1c43111c7e73a204210ab99d67
 
 ARG BUILD_VERSION
 ENV APP_VERSION=${BUILD_VERSION}

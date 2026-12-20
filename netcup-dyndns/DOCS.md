@@ -117,6 +117,22 @@ Check the app logs in the Home Assistant UI to see update activity. The log will
 - Successful DNS record updates
 - Any errors (e.g. API authentication failures)
 
+## Security
+
+- Upstream image pinned by digest; CI builds `ghcr.io/bjwo/netcup-dyndns` for `amd64`/`aarch64` and scans it with Trivy before publishing.
+- Secrets are passed only through the Home Assistant options file and generated `config.php`.
+- AppArmor profile in complain mode.
+
+### Known scan exceptions
+
+Temporary architecture-scoped exceptions are listed in [`.trivyignore.yaml`](.trivyignore.yaml). Each entry states why the finding is not reachable and when it expires; the release gate stays fail-closed.
+
+| Finding | Component | Why it is accepted |
+| --- | --- | --- |
+| `CVE-2026-124747` | BusyBox `wget` 1.37.0-r32 (`aarch64` only) | Alpine has not yet published the fixed aarch64 package. The app uses PHP curl, not BusyBox wget/FTP. |
+| `CVE-2026-38754` | BusyBox `ash` 1.37.0-r32 (`aarch64` only) | Only operator-supplied options are read by the root-run wrapper; no untrusted input reaches shell word splitting. |
+| `CVE-2026-119586` | `sqlite-libs` 3.54.1-r0 (`aarch64` only) | The app does not open SQLite databases or invoke `sqlite3`/`.recover`; the library is an unused base-image dependency. |
+
 ## Upstream
 
 This app wraps `stecklars/dynamic-dns-netcup-api`. The image is pinned in the [`Dockerfile`](Dockerfile); Renovate proposes updates, and the app version is independent of the upstream version.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.6
+
+- Update upstream Sure to 2026.12.9.
+- Rebuild to pick up the Debian shadow-utils security update (CVE-2026-150246).
+- Refresh the scan exceptions: the previous Ruby gem findings are fixed in
+  2026.12.9; add an exception for `action_text-trix` 2.1.19 (unused ActionText
+  code path, fixed on upstream `main`).
+
 ## 1.0.5
 
 - Run the Sidekiq worker alongside the web process, so imports, bank syncs,

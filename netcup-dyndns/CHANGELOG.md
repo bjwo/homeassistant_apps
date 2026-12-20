@@ -1,5 +1,13 @@
 # Changelog
 
+## 8.0.7
+
+- Rebuild to pick up the Alpine sqlite security updates (CVE-2026-119373,
+  CVE-2026-119374, CVE-2026-119379).
+- Refresh the package index with `--force-refresh` and add temporary,
+  aarch64-only scan exceptions for busybox and sqlite-libs while Alpine
+  publishes the fixed aarch64 packages.
+
 ## 8.0.6
 
 - Include the repository URL in the startup log line.

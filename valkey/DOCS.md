@@ -5,8 +5,8 @@
 > This is an unofficial wrapper, not affiliated with the Valkey project. Valkey and its logo belong to the Valkey project.
 
 - Upstream: <https://github.com/valkey-io/valkey>
-- Pinned image: `valkey/valkey:9.2.1-alpine@sha256:89a978dab433c98ba6dfcd06cb94a8adb57ccc465306d35e4e03bd3ce5083b66`
-- Upstream version: `9.2.1`, commit `d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef`
+- Pinned image: `valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a`
+- Upstream version: `9.2.2`, commit `c949477343c6fcdd984530d905f8b73f35951da8`
 - License: BSD-3-Clause — see [LICENSE](LICENSE)
 - App image: `ghcr.io/bjwo/valkey`
 - Exact pin record: [UPSTREAM.md](UPSTREAM.md)
@@ -67,6 +67,14 @@ The app backup is `cold`: the container is stopped for the backup, so `/data` is
 - AppArmor profile in complain mode. After first start, check the host audit log, then remove `complain` to enforce it.
 - Do not publish port `6379` to the internet. Use it on your LAN or through a VPN.
 
+### Known scan exceptions
+
+Temporary architecture-scoped exceptions are listed in [`.trivyignore.yaml`](.trivyignore.yaml). Each entry states why the finding is not reachable and when it expires; the release gate stays fail-closed.
+
+| Finding | Component | Why it is accepted |
+| --- | --- | --- |
+| `CVE-2026-124747` | BusyBox `wget` 1.38.0-r9 (`aarch64` only) | Alpine has not yet published the fixed aarch64 package. The image never uses BusyBox wget or FTP; no untrusted input reaches that code path. |
+
 ## Upgrading
 
 Bump the app version in this repository; CI publishes the image. The data format is compatible across Valkey 9.x. Back up `/data` first.
@@ -82,7 +90,7 @@ Bump the app version in this repository; CI publishes the image. The data format
 
 Valkey is BSD-3-Clause. The upstream license is included in [LICENSE](LICENSE). The corresponding source is:
 
-- Upstream: <https://github.com/valkey-io/valkey/tree/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef>
+- Upstream: <https://github.com/valkey-io/valkey/tree/c949477343c6fcdd984530d905f8b73f35951da8>
 - Wrapper: this repository's `valkey/` folder.
 
 The repository's root MIT license does not apply to Valkey.
