@@ -1,0 +1,26 @@
+# Trivy exceptions for the Valkey app image.
+#
+# Every entry needs a `statement` and an `expired_at`. The release gate stays
+# fail-closed: once an entry expires, the next build fails until it is
+# re-evaluated. Policy: AGENTS.md, "Scan exceptions".
+#
+# Context: Alpine's aarch64 repository has not yet published the fixed
+# BusyBox build (x86_64 has 1.38.0-r13; aarch64 is still 1.38.0-r9 as of
+# 2026-12-20). The entries are scoped to the exact aarch64 purls, so they stop
+# matching once Alpine ships the fix and the image is rebuilt. Remove them
+# then.
+
+vulnerabilities:
+  - id: CVE-2026-124747
+    purls:
+      - "pkg:apk/alpine/busybox@1.38.0-r9?arch=aarch64&distro=3.25.0"
+      - "pkg:apk/alpine/busybox-binsh@1.38.0-r9?arch=aarch64&distro=3.25.0"
+      - "pkg:apk/alpine/ssl_client@1.38.0-r9?arch=aarch64&distro=3.25.0"
+    statement: >-
+      BusyBox wget FTP resume heap overflow. Valkey and its wrapper never run
+      BusyBox wget: the server is the Valkey binary, the wrapper shell only
+      reads operator-supplied options, and the healthcheck uses valkey-cli.
+      No FTP client or untrusted input reaches this code path. Alpine has
+      only published the fixed 1.38.0-r12+ package for x86_64 so far; remove
+      once the aarch64 package is available and the image is rebuilt.
+    expired_at: 2027-01-05

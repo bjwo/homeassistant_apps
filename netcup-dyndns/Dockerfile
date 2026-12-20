@@ -7,8 +7,8 @@ ARG BUILD_REPOSITORY
 ENV APP_REPOSITORY=${BUILD_REPOSITORY}
 
 # Apply the current Alpine security updates, then install the app's tools.
-RUN apk upgrade --no-cache \
-    && apk add --no-cache bash jq
+RUN apk upgrade --no-cache --force-refresh \
+    && apk add --no-cache --force-refresh bash jq
 
 # Copy app run script
 COPY run.sh /app/run.sh

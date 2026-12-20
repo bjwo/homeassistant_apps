@@ -5,8 +5,8 @@
 > This is an unofficial wrapper, not affiliated with the Sure project. Sure and its logo belong to the Sure project.
 
 - Upstream: <https://github.com/we-promise/sure>
-- Pinned image: `ghcr.io/we-promise/sure:stable@sha256:028986bfc868cd3d3ba58a82b85aa741700ecf7d3a1da29e2592f3278c533913`
-- Upstream version: `2026.11.30`, commit `ca1a2a3471095f197be96c2591e1d89ba0190cfe`
+- Pinned image: `ghcr.io/we-promise/sure:stable@sha256:e0b7770bfcbeb6ea02a9508bd53b12ee20822c1c43111c7e73a204210ab99d67`
+- Upstream version: `2026.12.9`, commit `11516da1e529cd6d335cc74040d152585cdf84a2`
 - License: AGPL-3.0 — see [LICENSE](LICENSE)
 - App image: `ghcr.io/bjwo/sure`
 - Exact pin record: [UPSTREAM.md](UPSTREAM.md)
@@ -127,18 +127,14 @@ Back up both `/data/storage` and the PostgreSQL database before upgrading.
 
 ### Known scan exceptions
 
-Version `1.0.0` ships with a documented exception list in [`.trivyignore.yaml`](.trivyignore.yaml). Each entry states why the finding is not reachable here and when it expires. The release gate stays fail-closed: when an entry expires, the build fails until it is re-evaluated.
+The app ships with a documented exception list in [`.trivyignore.yaml`](.trivyignore.yaml). Each entry states why the finding is not reachable here and when it expires. The release gate stays fail-closed: when an entry expires, the build fails until it is re-evaluated.
 
 | Finding | Component | Why it is accepted |
 | --- | --- | --- |
-| `GHSA-v99p-m5vm-fqqc`, `GHSA-jm85-wxjw-3vv5` | `image_processing` 1.14.0 | RCE requires user-controlled operations/option names. Sure calls it with hard-coded transformations; request input cannot reach those code paths. |
-| `GHSA-h4fh-g8xf-8255` | `oauth2` 2.0.22 | Credential leak requires a cross-origin redirect from a malicious OAuth provider. The provider is operator-configured (Google). |
-| `CVE-2026-142592`, `GHSA-58mf-c3jj-277p` | `rack` 3.2.8 | Multipart-parser CPU exhaustion. LAN/VPN deployment, no untrusted upload surface. |
-| `GHSA-g35w-vq7x-8qcv` | `webauthn` 3.4.3 | ReDoS through unauthenticated passkey requests. Passkeys are optional and the app is not internet-exposed. |
-| `CVE-2026-144293`, `CVE-2026-144294` | `websocket-driver` 0.9.1 | Memory-exhaustion DoS via crafted frames. Reachable only through ActionCable, which is not exposed to untrusted clients. |
+| `GHSA-gvfx-pgvh-w672` | `action_text-trix` 2.1.19 | Trix HTMLSanitizer bypass via `<template>` elements. Sure does not use ActionText or Trix; the gem is only pulled in transitively by Rails, so untrusted content cannot reach the vulnerable sanitizer. |
 | `CVE-2026-115905`, `CVE-2026-115907`, `CVE-2026-115908`, `CVE-2026-115909` | Rust `zip` 8.6.0 in `selenium-manager` | The binary only downloads browser drivers and never parses untrusted archives at runtime. Fixing it requires upstream to bump `selenium-webdriver`. |
 
-The Ruby gem entries are already fixed on upstream `main` and are removed when the next stable release is adopted (expected end of December 2026). The Selenium entries stay until upstream bumps `selenium-webdriver` past 4.49.0.
+The `action_text-trix` entry is already fixed on upstream `main` (2.1.21) and is removed when the next stable release is adopted. The Selenium entries stay until upstream bumps `selenium-webdriver` past 4.49.0.
 
 Debian findings in the upstream image (openssl, zstd) are **not** listed: the Dockerfile runs `apt-get upgrade`, and CI scans the rebuilt image, where the Debian target reports zero findings.
 
@@ -158,7 +154,7 @@ Bump the app version in this repository; CI publishes the image. Keep `secret_ke
 
 Sure is AGPL-3.0. The upstream license is included in [LICENSE](LICENSE). The corresponding source is:
 
-- Upstream: <https://github.com/we-promise/sure/tree/ca1a2a3471095f197be96c2591e1d89ba0190cfe>
+- Upstream: <https://github.com/we-promise/sure/tree/11516da1e529cd6d335cc74040d152585cdf84a2>
 - Wrapper: this repository's `sure/` folder.
 
 The combined image is distributed under the AGPL. The repository's root MIT license does not apply to Sure.

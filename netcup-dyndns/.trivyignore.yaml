@@ -1,0 +1,51 @@
+# Trivy exceptions for the Netcup Dynamic DNS app image.
+#
+# Every entry needs a `statement` and an `expired_at`. The release gate stays
+# fail-closed: once an entry expires, the next build fails until it is
+# re-evaluated. Policy: AGENTS.md, "Scan exceptions".
+#
+# Context: Alpine's aarch64 repository has not yet published the fixed
+# packages (x86_64 has busybox 1.37.0-r35 and sqlite-libs 3.54.1-r1; aarch64
+# is still busybox 1.37.0-r32 and sqlite-libs 3.54.1-r0 as of 2026-12-20).
+# The entries are scoped to the exact aarch64 purls, so they stop matching
+# once Alpine ships the fixes and the image is rebuilt. Remove them then.
+
+vulnerabilities:
+  - id: CVE-2026-124747
+    purls:
+      - "pkg:apk/alpine/busybox@1.37.0-r32?arch=aarch64&distro=3.24.4"
+      - "pkg:apk/alpine/busybox-binsh@1.37.0-r32?arch=aarch64&distro=3.24.4"
+      - "pkg:apk/alpine/ssl_client@1.37.0-r32?arch=aarch64&distro=3.24.4"
+    statement: >-
+      BusyBox wget FTP resume heap overflow. The app never uses BusyBox wget
+      or FTP: the upstream client talks to the netcup API over HTTP via PHP
+      curl, and the wrapper only reads operator-supplied options. Alpine has
+      only published the fixed 1.37.0-r35 package for x86_64 so far; remove
+      once the aarch64 package is available and the image is rebuilt.
+    expired_at: 2027-01-05
+
+  - id: CVE-2026-38754
+    purls:
+      - "pkg:apk/alpine/busybox@1.37.0-r32?arch=aarch64&distro=3.24.4"
+      - "pkg:apk/alpine/busybox-binsh@1.37.0-r32?arch=aarch64&distro=3.24.4"
+      - "pkg:apk/alpine/ssl_client@1.37.0-r32?arch=aarch64&distro=3.24.4"
+    statement: >-
+      BusyBox ifsbreakup() heap overflow denial of service. The only shell
+      input is the root-run wrapper reading operator-supplied options from
+      /data/options.json; no untrusted network or user content reaches ash
+      word splitting. Alpine has only published the fixed 1.37.0-r33+ package
+      for x86_64 so far; remove once the aarch64 package is available and the
+      image is rebuilt.
+    expired_at: 2027-01-05
+
+  - id: CVE-2026-119586
+    purls:
+      - "pkg:apk/alpine/sqlite-libs@3.54.1-r0?arch=aarch64&distro=3.24.4"
+    statement: >-
+      SQLite arbitrary command execution via the .recover command. The app
+      uses PHP curl for the netcup API and a file-based IP cache; it never
+      opens a SQLite database or invokes sqlite3/.recover, and sqlite-libs is
+      only an unused base-image dependency. Alpine has only published the
+      fixed 3.54.1-r1 package for x86_64 so far; remove once the aarch64
+      package is available and the image is rebuilt.
+    expired_at: 2027-01-05

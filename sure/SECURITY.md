@@ -26,8 +26,9 @@ reproduce the issue.
 ## Accepted findings
 
 The wrapper ships with a documented exception list in
-[`.trivyignore.yaml`](.trivyignore.yaml). It exists because Sure 2026.11.30
-ships Ruby gems that upstream has already fixed on `main` but not yet released.
+[`.trivyignore.yaml`](.trivyignore.yaml). It exists because Sure 2026.12.9
+ships `action_text-trix` 2.1.19, which upstream has already fixed on `main`
+but not yet released.
 
 - Every entry has a written statement explaining why the finding is not
   reachable in this deployment, and an expiry date.
